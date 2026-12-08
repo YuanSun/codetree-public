@@ -1,0 +1,36 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Infrastructure state
+*.tfstate
+*.tfstate.*
+*.tfvars
+kubeconfig
+*.kubeconfig
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.v/
+venv/
+*.egg-info/
+.pytest_cache/
+build/
+
+# Node
+node_modules/
+
+# Build output
+dist/
+*.zip
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
