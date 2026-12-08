@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: demo_shop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Seed demo database
+        env:
+          PGPASSWORD: ci-only
+        run: psql -h localhost -U postgres demo_shop -v reader_password=ci-reader -f postgres-mcp/db/seed.sql
+      - name: postgres-mcp (unit + integration)
+        env:
+          DATABASE_URL: postgresql://mcp_reader:ci-reader@localhost:5432/demo_shop
+        run: make test-postgres
+      - name: obsidian-vault-retrieval
+        run: make test-vault
+      - name: obsidian-mcp
+        run: make test-obsidian
+
+  chrome-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chrome-bridge/server/package-lock.json
+      - run: make test-chrome
