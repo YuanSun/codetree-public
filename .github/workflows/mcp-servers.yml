@@ -1,9 +1,15 @@
-name: ci
+name: mcp-servers
 
 on:
   push:
     branches: [main]
+    paths: ["mcp-servers/**", ".github/workflows/mcp-servers.yml"]
   pull_request:
+    paths: ["mcp-servers/**", ".github/workflows/mcp-servers.yml"]
+
+defaults:
+  run:
+    working-directory: mcp-servers
 
 jobs:
   python:
@@ -45,5 +51,5 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: chrome-bridge/server/package-lock.json
+          cache-dependency-path: mcp-servers/chrome-bridge/server/package-lock.json
       - run: make test-chrome

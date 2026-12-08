@@ -32,7 +32,7 @@ flowchart LR
 ## Run the tests locally
 
 ```bash
-git clone https://github.com/YuanSun/mcp-servers && cd mcp-servers
+git clone https://github.com/YuanSun/codetree-public && cd codetree-public/mcp-servers
 make test                          # Python + Node; needs Python 3.11+ and Node 22
 DATABASE_URL=... make test-postgres   # optional: adds the 10 Postgres integration tests
 ```
