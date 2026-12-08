@@ -1,0 +1,58 @@
+# keda/scaled-object.yaml
+#
+# This is the heart of the lab — it instructs KEDA to:
+#   1. Watch consumer group lag on 'orders-topic' for the 'orders-consumer-group'
+#   2. Scale the 'order-consumer' Deployment between 0 and 10 replicas
+#   3. Add one replica per 10,000 messages of lag (lagThreshold)
+#   4. Scale up on the next poll; scale to zero after cooldownPeriod
+#
+# Quick reaction to a burst, without thrashing pods during short lag spikes.
+
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: order-consumer-scaler
+  namespace: lab
+  annotations:
+    # Documents intent alongside the manifest (good practice)
+    keda.sh/description: "Scale order consumers based on Kafka lag"
+spec:
+  # ── Target ────────────────────────────────────────────────────────────────
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-consumer # must match deployment name exactly
+
+  # ── Replica bounds ────────────────────────────────────────────────────────
+  minReplicaCount: 0 # scale-to-zero when no lag
+  maxReplicaCount: 10 # cap at 10 (one per partition)
+
+  # ── Timing ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  pollingInterval: 15 # seconds: how often KEDA checks lag
+  cooldownPeriod: 300 # seconds: how long to wait after lag clears before scaling 1 -> 0.
+  # Scale-up happens on the next poll. Scaling between N and 1 is the HPA's job
+  # (its scale-down stabilization window, 300 s by default), not this setting.
+
+  # ── Trigger ───────────────────────────────────────────────────────────────
+  triggers:
+    - type: kafka
+      metadata:
+        # Kafka connection
+        bootstrapServers: ${KAFKA_BOOTSTRAP}
+
+        # What to watch
+        consumerGroup: orders-consumer-group
+        topic: orders-topic
+
+        # Scaling formula:
+        #   desiredReplicas = ceil(totalLag / lagThreshold)
+        #
+        # With lagThreshold=10000 and 10 partitions:
+        #   - 5,000 lag  → 1 replica
+        #   - 50,000 lag → 5 replicas
+        #   - 100,000+   → 10 replicas (capped by maxReplicaCount)
+        lagThreshold: "10000"
+
+        # offsetResetPolicy controls what happens when the consumer group
+        # doesn't exist yet (first deploy). "latest" means don't backfill.
+        offsetResetPolicy: latest
