@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chrome Bridge</title>
+  <style>
+    body { font: 13px/1.4 system-ui, sans-serif; width: 320px; margin: 12px; color: #1f2328; }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    h2 { font-size: 12px; margin: 14px 0 4px; text-transform: uppercase; letter-spacing: .04em; color: #656d76; }
+    section { border-top: 1px solid #d0d7de; padding-top: 6px; }
+    input[type=text], input[type=password], input[type=number] { width: 100%; box-sizing: border-box; padding: 4px 6px; margin: 2px 0 6px; }
+    button { padding: 5px 10px; margin: 2px 4px 2px 0; cursor: pointer; }
+    #status { font-weight: 600; }
+    .ok { color: #1a7f37; } .bad { color: #cf222e; } .muted { color: #656d76; }
+    .note { font-size: 11px; color: #656d76; margin-top: 10px; }
+    #tabinfo { word-break: break-all; margin-bottom: 4px; }
+    ul { list-style: none; margin: 4px 0; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 6px; word-break: break-all; font-size: 12px; }
+    #log { max-height: 140px; overflow-y: auto; display: block; }
+    #log li { display: block; font-size: 11px; }
+    #msg { font-size: 12px; color: #9a6700; min-height: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Chrome Bridge</h1>
+
+  <section>
+    <h2>Connection</h2>
+    <div>Status: <span id="status" class="muted">unknown</span></div>
+    <label>Port <input type="number" id="port" value="17373" min="1024" max="65535"></label>
+    <label>Token <input type="password" id="token" placeholder="paste from: node server/index.js --print-token"></label>
+    <button id="connect">Save &amp; Connect</button>
+    <button id="disconnect">Disconnect</button>
+  </section>
+
+  <section>
+    <h2>This tab</h2>
+    <div id="tabinfo" class="muted">…</div>
+    <button id="share">Share this tab</button>
+    <button id="stopall">Stop sharing all</button>
+  </section>
+
+  <section>
+    <h2>Allowed sites</h2>
+    <div>the MCP client may open and read these in tabs it creates itself. https only.</div>
+    <button id="allowsite">Allow this site</button>
+    <ul id="allowed"></ul>
+    <div id="msg"></div>
+  </section>
+
+  <section>
+    <h2>Actions</h2>
+    <label><input type="checkbox" id="allow"> Allow click / type / navigate / scroll</label>
+    <label><input type="checkbox" id="noexpiry"> Keep actions on until I switch them off</label>
+    <div id="left" class="muted">Read-only. Switches itself off after 10 minutes.</div>
+  </section>
+
+  <section id="debugsection">
+    <h2>Debugger</h2>
+    <div id="debugnote" class="muted"></div>
+    <ul id="attached"></ul>
+    <label><input type="checkbox" id="noidle"> Keep the debugger attached until I detach it</label>
+    <label><input type="checkbox" id="allowscript"> Allow script (page_eval)</label>
+    <label><input type="checkbox" id="noscriptexpiry"> Keep script on until I switch it off</label>
+    <div id="scriptleft" class="muted">Off. By default it switches itself off after 5 minutes.</div>
+    <button id="allowscriptsite">Allow script on this site</button>
+    <ul id="scriptsites"></ul>
+  </section>
+
+  <section>
+    <h2>Recent activity</h2>
+    <ul id="log"></ul>
+    <button id="clearlog">Clear</button>
+  </section>
+
+  <p class="note">the MCP client can only see tabs you share or tabs it opens on sites you allowed, and only on sites you approve in Chrome's prompt. Shortcut Alt+Shift+K stops everything. It never gets cookies, saved passwords, or password fields.</p>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

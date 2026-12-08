@@ -1,0 +1,21 @@
+{
+  "name": "chrome-bridge-server",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local MCP bridge between an MCP client (stdio) and the chrome-bridge Chrome extension (localhost WebSocket).",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "pack": "node scripts/pack.js",
+    "build:debugger": "node scripts/build-debugger.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "ws": "8.22.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "jsdom": "30.1.3"
+  }
+}
