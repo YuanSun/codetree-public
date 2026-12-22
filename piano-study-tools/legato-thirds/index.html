@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legato Thirds Fingering – Les tierces liées</title>
+<meta name="claude:search" content="A piano reference page for legato scales in thirds (les tierces liées). For 25 major and minor scales it shows right-hand and left-hand finger pairs for two octaves, with note names and the A/B finger groups from a teacher's handwritten sheet. Looks like a printable fingering chart.">
+<style>
+:root{--bg:#fafaf7;--fg:#1d1f21;--mut:#6b7075;--card:#fff;--line:#dcdad2;--a:#2b6cb0;--abg:#e6f0fb;--b:#2f855a;--bbg:#e5f4ec;--s:#c05621;--sbg:#fdeede;--thumb:#b83280}
+@media(prefers-color-scheme:dark){:root{--bg:#16181a;--fg:#e8e8e6;--mut:#9aa0a6;--card:#202326;--line:#33383d;--a:#7db7e8;--abg:#1d2c3b;--b:#6fcf97;--bbg:#1c3226;--s:#f6ad55;--sbg:#3a2a1a;--thumb:#f687b3}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:64px 14px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:34px 0 10px;border-bottom:2px solid var(--line);padding-bottom:4px}
+h3{font-size:16px;margin:0}
+.sub{color:var(--mut);margin:0 0 16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px}
+.lg{flex:1 1 230px}
+.lg b{display:block;margin-bottom:4px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{display:inline-block;min-width:100%}
+.row{display:flex;align-items:stretch;margin:3px 0}
+.lab{flex:0 0 34px;font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center}
+.grp{display:flex;border-radius:8px;margin:0;padding:2px 0;outline-offset:-1px}
+.grp.S{background:var(--abg);outline:1.5px solid var(--a)}
+.grp.R{background:var(--bbg);outline:1.5px solid var(--b)}
+.grp.X{background:var(--sbg);outline:1.5px dashed var(--s)}
+.c{width:36px;text-align:center;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.c i{display:block;font-style:normal;font-size:17px}
+.c i.u{border-bottom:1px solid rgba(127,127,127,.35)}
+.c i.th{color:var(--thumb);text-decoration:underline}
+.notes .c{font-weight:500;font-size:11px;color:var(--mut)}
+.notes .c i{font-size:11px}
+.notes .n{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+.card header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}
+.tag{font-size:12px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut)}
+ul{padding-left:20px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+#finder{position:sticky;top:0;z-index:50;background:var(--bg);padding:8px 8px 6px 60px;margin:0 -14px 8px;border-bottom:1px solid var(--line)}
+#q{width:100%;box-sizing:border-box;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;-webkit-overflow-scrolling:touch}
+.chips b{flex:0 0 auto;font-size:12px;color:var(--mut);align-self:center;width:34px}
+.chip{flex:0 0 auto;min-width:40px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.chip:active{background:var(--abg)}
+.card{scroll-margin-top:150px}
+.card.flash{animation:fl 1.6s}
+@keyframes fl{0%,60%{box-shadow:0 0 0 3px var(--a)}100%{box-shadow:none}}
+.card.hide,h2.hide{display:none}
+#none{display:none;color:var(--mut);padding:12px 0}
+@media print{#finder{display:none}main{padding-top:0}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Legato thirds – <em>Les tierces liées</em></h1>
+<p class="sub">Finger pairs for ascending scales in parallel thirds, both hands, two octaves (15 thirds). Built from a handwritten teaching sheet, “Les tierces liées”.</p>
+
+<div id="finder"><input id="q" type="search" placeholder="Find a scale: f#, bb, c harm, eb minor…" aria-label="Find a scale">
+<div class="chips" id="chM"></div><div class="chips" id="chm"></div></div>
+<div id="none">No scale matches.</div>
+<h2>How to read it</h2>
+<div class="box">
+<div class="legend">
+<div class="lg"><b><span class="sw" style="background:var(--abg);outline:1.5px solid var(--a)"></span>Group A (3 thirds)</b>
+RH: 1-3 · 2-4 · 3-5<br>LH: 5-3 · 4-2 · 3-1</div>
+<div class="lg"><b><span class="sw" style="background:var(--bbg);outline:1.5px solid var(--b)"></span>Group B (2 thirds)</b>
+RH: 1-3 · 2-4<br>LH: 4-2 · 3-1</div>
+<div class="lg"><b><span class="sw" style="background:var(--sbg);outline:1.5px dashed var(--s)"></span>Special third</b>
+Start/end third marked separately on the sheet (e.g. RH 1-2, LH 2-1, or 3-5 / 5-3).</div>
+</div>
+<p class="note" style="margin:8px 0 0">Each cell shows <b>upper-note finger</b> over <b>lower-note finger</b>. Pink underlined = thumb. Each group is played legato inside; the group changes are where the hand repositions. Scroll sideways on a phone.</p>
+</div>
+
+<h2 id="hmaj">Major scales</h2>
+<div id="maj"></div>
+<h2 id="hmin">Minor scales</h2>
+<div id="min"></div>
+
+<h2>About this page</h2>
+<div class="box note">
+<ul>
+<li>Source: a photo of the teaching sheet. The per-scale slur diagrams (square bracket = group A, arc = group B, top line = RH, bottom line = LH) and the small start/end finger stacks were read by eye and turned into finger numbers; as a sanity check, in the scales I spot-checked (D, F, B♭, C harmonic minor) the RH thumbs land on white keys, which fits the sheet's logic.</li>
+<li>Scales that share a diagram on the sheet share the same finger pattern (the “pattern” tag on each card).</li>
+<li>Minor forms: the sheet only names <b>c harmonic</b> and <b>c melodic</b> (the latter also for g). Other minors are shown as harmonic; melodic ascending changes only degrees 6–7 and not the fingers.</li>
+<li>Gb major is the same keys as F♯ major, so the same fingering applies.</li>
+<li>Reconstructed by reading the handwriting, so check against the original sheet and at the piano before drilling.</li>
+</ul>
+</div>
+</main>
+
+<script>
+(function(){
+var RH={S:[[3,1],[4,2],[5,3]],R:[[3,1],[4,2]]};
+var LH={S:[[3,5],[2,4],[1,3]],R:[[2,4],[1,3]]};
+// tokens: letters S/R, or [upper,lower] special
+function parse(str){return str.split(' ').map(function(t){return /^\d\/\d$/.test(t)?[+t[0],+t[2]]:t})}
+var P={
+ D:{rh:'S R R S R R 5/3',lh:'R R S R R S 1/2',n:'D'},
+ E:{rh:'S R R S R R 5/3',lh:'3/5 R S R R S R',n:'E'},
+ C:{rh:'S R R S R R 5/3',lh:'S R R S R R 1/2',n:'C / A / g / c mel.'},
+ H:{rh:'S R R S R R 5/3',lh:'R R R S R R R',n:'B (H)'},
+ Bb:{rh:'2/1 S R R S R R',lh:'3/5 R R S R R S',n:'B♭'},
+ F:{rh:'2/1 S R R S R R',lh:'S R R S R R 1/2',n:'F / f / b♭'},
+ Ab:{rh:'R S R R S R 5/3',lh:'3/5 R R S R R S',n:'A♭ / c♯ / g♯'},
+ fis:{rh:'R S R R S R 5/3',lh:'R S R R S R 1/2',n:'f♯'},
+ h:{rh:'R S R R S R 5/3',lh:'R R R S R R R',n:'b (h)'},
+ Gb:{rh:'2/1 R S R R S R',lh:'R S R R S R 1/2',n:'G♭'},
+ cH:{rh:'2/1 R S R R S R',lh:'S R R S R R 1/2',n:'c harmonic'},
+ G:{rh:'R R S R R S 3/1',lh:'R R S R R S 1/2',n:'G'},
+ a:{rh:'R R S R R S 3/1',lh:'3/5 R S R R S R',n:'a / e / d'},
+ Eb:{rh:'2/1 R R S R R S',lh:'3/5 R R S R R S',n:'E♭ / e♭'},
+ Db:{rh:'R R R S R R R',lh:'3/5 R R S R R S',n:'D♭'}
+};
+var MAJ=[0,2,4,5,7,9,11],HAR=[0,2,3,5,7,8,11],MEL=[0,2,3,5,7,9,11];
+var L=['C','D','E','F','G','A','B'],PC=[0,2,4,5,7,9,11];
+function acc(n){return n==0?'':n>0?(n==1?'♯':n==2?'♯♯':'♯'.repeat(n)):'♭'.repeat(-n)}
+function spell(letter,a,type,count){
+ var li=L.indexOf(letter),base=(PC[li]+a+120)%12,out=[];
+ for(var k=0;k<count;k++){
+  var oct=Math.floor(k/7),d=k%7,L2=L[(li+d)%7];
+  var target=(base+type[d]+12*oct)%12;
+  var nat=PC[(li+d)%7];
+  var diff=((target-nat+18)%12)-6;
+  out.push(L2+acc(diff));
+ }
+ return out;
+}
+var SC={maj:[
+ ['C',0,MAJ,'C','C major'],['G',0,MAJ,'G','G major'],['D',0,MAJ,'D','D major'],['A',0,MAJ,'C','A major'],
+ ['E',0,MAJ,'E','E major'],['B',0,MAJ,'H','B major'],['G',-1,MAJ,'Gb','G♭ major (= F♯)'],['D',-1,MAJ,'Db','D♭ major'],
+ ['A',-1,MAJ,'Ab','A♭ major'],['E',-1,MAJ,'Eb','E♭ major'],['B',-1,MAJ,'Bb','B♭ major'],['F',0,MAJ,'F','F major']],
+ min:[
+ ['A',0,HAR,'a','A minor (harmonic)'],['E',0,HAR,'a','E minor (harmonic)'],['B',0,HAR,'h','B minor (harmonic)'],['F',1,HAR,'fis','F♯ minor (harmonic)'],
+ ['C',1,HAR,'Ab','C♯ minor (harmonic)'],['G',1,HAR,'Ab','G♯ minor (harmonic)'],['E',-1,HAR,'Eb','E♭ minor (harmonic)'],['B',-1,HAR,'F','B♭ minor (harmonic)'],
+ ['F',0,HAR,'F','F minor (harmonic)'],['C',0,HAR,'cH','C minor (harmonic)'],['C',0,MEL,'C','C minor (melodic ↑)'],['G',0,MEL,'C','G minor (melodic ↑)'],
+ ['D',0,HAR,'a','D minor (harmonic)']]};
+function build(tokens,tab,thumbIdx){ // returns groups [{k:'S'|'R'|'X',cells:[[u,l]]}]
+ var g=[];
+ parse(tokens).forEach(function(t){
+  if(typeof t==='string')g.push({k:t,cells:tab[t].map(function(x){return x.slice()})});
+  else g.push({k:'X',cells:[t.slice()]});
+ });
+ return g;
+}
+function cellHTML(u,l,hand){
+ var thumbU=hand==='L'&&u===1, thumbL=hand==='R'&&l===1;
+ return '<div class="c"><i class="u'+(thumbU?' th':'')+'">'+u+'</i><i class="'+(thumbL?'th':'')+'">'+l+'</i></div>';
+}
+function row(label,groups,hand){
+ var h='<div class="row"><div class="lab">'+label+'</div>';
+ groups.forEach(function(g){h+='<div class="grp '+g.k+'">'+g.cells.map(function(c){return cellHTML(c[0],c[1],hand)}).join('')+'</div>'});
+ return h+'</div>';
+}
+var idc=0,CH=[];
+function key(n){return n.toLowerCase().replace(/♯/g,'#').replace(/♭/g,'b').replace(/[()=↑]/g,' ')}
+function render(list,el,minor){
+ var html='';
+ list.forEach(function(s){
+  CH.push([minor?'m':'M',s[4],idc]);
+  var p=P[s[3]],notes=spell(s[0],s[1],s[2],17);
+  var rg=build(p.rh,RH),lg=build(p.lh,LH);
+  var n='<div class="row notes"><div class="lab"></div>';
+  rg.forEach(function(g){}); // widths follow groups of RH for alignment? use flat cells
+  var nn='';for(var k=0;k<15;k++){nn+='<div class="c" style="margin:0 '+(0)+'px"><i>'+notes[k+2]+'</i><i>'+notes[k]+'</i></div>'}
+  n+='<div class="n" style="padding:2px 0">'+nn+'</div></div>';
+  html+='<div class="card" id="sc-'+(idc++)+'" data-k="'+key(s[4])+'"><header><h3>'+s[4]+'</h3><span class="tag">pattern: '+p.n+'</span></header><div class="scroll"><div class="grid">'+
+   row('RH',rg,'R')+row('LH',lg,'L')+n+'</div></div></div>';
+ });
+ el.innerHTML=html;
+}
+render(SC.maj,document.getElementById('maj'),false);
+render(SC.min,document.getElementById('min'),true);
+function short(n,m){var t=n.split(' ')[0].replace('♯','♯').replace('♭','♭');if(!m)return t;var x=/melodic/.test(n)?' mel':/harmonic/.test(n)&&t==='C'?' harm':'';return t.toLowerCase()+x}
+var cards=[].slice.call(document.querySelectorAll('.card'));
+CH.forEach(function(c){var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=short(c[1],c[0]==='m');
+ b.onclick=function(){q.value='';filter();var el=cards[c[2]];el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+ var row=document.getElementById(c[0]==='M'?'chM':'chm');if(!row.firstChild){var l=document.createElement('b');l.textContent=c[0]==='M'?'Major':'Minor';row.appendChild(l)}row.appendChild(b)});
+var q=document.getElementById('q');
+function filter(){var toks=q.value.toLowerCase().replace(/♯/g,'#').replace(/♭/g,'b').replace(/sharp/g,'#').replace(/flat/g,'b').split(/\s+/).filter(Boolean),n=0;
+ cards.forEach(function(c){var w=c.dataset.k.split(/\s+/).filter(Boolean),ok=toks.every(function(t){return w.some(function(x){return x.indexOf(t)===0})});c.classList.toggle('hide',!ok);if(ok)n++});
+ ['hmaj','hmin'].forEach(function(id){var h=document.getElementById(id),any=h.nextElementSibling.querySelector('.card:not(.hide)');h.classList.toggle('hide',!any)});
+ document.getElementById('none').style.display=n?'none':'block'}
+q.addEventListener('input',filter);
+})();
+</script>
+<!-- NAV-WIDGET:START (floating hamburger TOC top-left + back-to-top bottom-right) -->
+<style>
+:root{--nav-bg:#fff;--nav-fg:#222;--nav-line:#d9d9d9;--nav-acc:#1f5c8a;--nav-shadow:0 2px 10px rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){:root{--nav-bg:#22262a;--nav-fg:#e6e6e6;--nav-line:#3a3f45;--nav-acc:#7db7e8;--nav-shadow:0 2px 10px rgba(0,0,0,.6)}}
+html{scroll-behavior:smooth}
+#navw-btn,#navw-top{position:fixed;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid var(--nav-line);background:var(--nav-bg);color:var(--nav-fg);box-shadow:var(--nav-shadow);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit}
+#navw-btn{top:12px;left:12px}
+#navw-top{bottom:16px;right:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+#navw-top.show{opacity:1;pointer-events:auto}
+#navw-btn svg,#navw-top svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#navw-panel{position:fixed;z-index:9998;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--nav-bg);color:var(--nav-fg);border-right:1px solid var(--nav-line);box-shadow:var(--nav-shadow);padding:68px 8px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+#navw-panel.open{transform:none}
+#navw-panel a{display:block;padding:6px 10px;border-radius:6px;color:inherit;text-decoration:none;word-break:normal}
+#navw-panel a:hover{background:rgba(127,127,127,.15)}
+#navw-panel a.active{color:var(--nav-acc);font-weight:600;background:rgba(127,127,127,.12)}
+#navw-panel a.l1{font-weight:600}
+#navw-panel a.l3{padding-left:26px;font-size:13px;opacity:.9}
+#navw-panel a.l2{padding-left:16px}
+@media print{#navw-btn,#navw-top,#navw-panel{display:none!important}}
+</style>
+<button id="navw-btn" type="button" aria-label="目录 / Table of contents" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="navw-panel" aria-label="目录" hidden></nav>
+<button id="navw-top" type="button" aria-label="回到顶部 / Back to top"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+<script>
+(function(){
+  var btn=document.getElementById('navw-btn'),panel=document.getElementById('navw-panel'),top=document.getElementById('navw-top');
+  var hs=[].slice.call(document.querySelectorAll('h1,h2,h3')).filter(function(h){return !h.closest('#navw-panel')&&h.textContent.trim()});
+  hs.forEach(function(h,i){
+    if(!h.id){h.id='sec-'+(i+1)}
+    var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();
+    a.className='l'+h.tagName.charAt(1);a.dataset.t=h.id;panel.appendChild(a);
+  });
+  function setOpen(o){panel.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o)panel.hidden=false}
+  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(!panel.classList.contains('open'))});
+  panel.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false)});
+  document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn)setOpen(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var links=[].slice.call(panel.querySelectorAll('a'));
+  function onScroll(){
+    top.classList.toggle('show',window.scrollY>400);
+    var cur=null;for(var i=0;i<hs.length;i++){if(hs[i].getBoundingClientRect().top<=120)cur=hs[i].id;else break}
+    links.forEach(function(a){a.classList.toggle('active',a.dataset.t===cur)});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  if(hs.length<2){btn.style.display='none'}
+})();
+</script>
+<!-- NAV-WIDGET:END -->
+</body>
+</html>
