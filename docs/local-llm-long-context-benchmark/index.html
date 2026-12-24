@@ -103,7 +103,7 @@
         M5 Pro (48GB) vs M1 Max Mac Studio (24-core, 32GB): oMLX long-context notes
       </h1>
       <p class="text-sm font-mono text-muted border-b border-rule pb-5">
-        Tested Dec 24, 2026 · oMLX Anthropic Messages API · 45K–58K token real conversations, plus a story run up to 105K
+        Tested Dec 24, 2026 · oMLX Anthropic Messages API · 45K–58K token real conversations, plus a story run up to 106K
       </p>
 
       <div class="space-y-4 text-[15px] leading-relaxed">
@@ -353,8 +353,27 @@
     <!-- Long story generation -->
     <section id="story" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
       <div>
-        <h2 class="font-serif text-xl font-semibold">Long story generation on the M5 Pro (54K to 105K tokens)</h2>
-        <p class="text-sm text-muted mt-0.5">Same model as above, <code class="font-mono text-[13px]">Qwen3.8-27B-oQ4e-mtp</code>, writing a long story over nine requests in about 27 minutes. 8-bit KV cache compression was on.</p>
+        <h2 class="font-serif text-xl font-semibold">Long story generation on the M5 Pro (54K to 106K tokens)</h2>
+        <p class="text-sm text-muted mt-0.5">Same model as above, <code class="font-mono text-[13px]">Qwen3.8-27B-oQ4e-mtp</code>, writing a long story over nine requests in about 27 minutes.</p>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-sm border-collapse">
+          <tbody class="divide-y border-rule text-left">
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">KV cache</th>
+              <td class="py-2.5 font-mono text-[13px]">affine8 (8-bit), applied to 15 of the 16 KV cache layers</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">MTP</th>
+              <td class="py-2.5 font-mono text-[13px]">Enabled (Lightning MTP)</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">Peak context</th>
+              <td class="py-2.5 font-mono text-[13px]">106,204 tokens (105,370 prompt + 834 output, request #9)</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <p class="text-[15px] leading-relaxed">
@@ -606,6 +625,14 @@
 2026-12-24 17:26:18,579 - MTP path activated for uid=3 (model has mtp_forward, batch=1, primed=2229)
 2026-12-24 17:37:08,074 - MTP[3] finish=stop tokens=14288 cycles=5565 tok/cycle=2.57 accept=8437/12190 (69.2%)
 2026-12-24 17:37:08,108 - Anthropic message: model=Qwen3.8-27B-oQ4e-mtp, 14287 tokens in 659.49s (22.0 tok/s)
+
+# Settings
+2026-12-24 17:18:17,264 - Speculative backend selected: Lightning MTP (model_type=qwen3_5, active)
+2026-12-24 17:18:23,278 - KV cache compression enabled for VLM: affine8, 8.0 bits
+2026-12-24 17:18:23,395 - affine8: converted 15/64 cache layers to 8.0-bit, skipped last KVCache layer
+
+# Request #9: peak context
+2026-12-24 17:45:36,554 - Using boundary cache snapshot: storing 105365/106204 tokens (tail terminal, 0 intermediate snapshots)
 
 # Request #5: slowest cache rebuild and tightest prefill throttling
 2026-12-24 17:40:17,919 - Prefix cache restore: source=paged cached=94208 suffix=5334 blocks=46 lookup=3.462ms reconstruct=514.295ms promote=True
