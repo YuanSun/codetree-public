@@ -9,3 +9,9 @@ Two small, tested infrastructure and AI-tooling projects, plus a folder of small
 | [`piano-study-tools`](piano-study-tools) | Small offline HTML tools for piano study, starting with a legato-thirds fingering chart | HTML, JavaScript | none |
 
 Each folder has its own README with how to run it, design trade-offs, what is and is not tested, and next steps. MIT licensed.
+
+## Published pages
+
+[`docs`](docs) is served by GitHub Pages:
+
+- [M5 Pro vs M1 Max: oMLX long-context notes](https://yuansun.github.io/codetree-public/local-llm-long-context-benchmark/)
