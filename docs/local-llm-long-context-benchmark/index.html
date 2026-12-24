@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,25 +24,31 @@
   </script>
   <style>
     :root {
-      --bg: #FAFAF8;
-      --bg-subtle: #F2F2EE;
-      --fg: #1A1A1A;
-      --fg-muted: #555550;
-      --border: #E2E2DC;
-      --m5: #1D4ED8;
-      --m1: #64748B;
+      --bg: #FAF9F6;
+      --bg-subtle: #F2F0EB;
+      --fg: #1C1917;
+      --fg-muted: #57534E;
+      --border: #E5E2DC;
+      --accent: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --muted-bar: #78716C;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
       --code-bg: #18181B;
       --code-fg: #E4E4E7;
     }
     .dark {
-      --bg: #111110;
-      --bg-subtle: #1A1A18;
-      --fg: #E5E5E0;
-      --fg-muted: #9A9A92;
-      --border: #2B2B27;
-      --m5: #3B82F6;
-      --m1: #71717A;
-      --code-bg: #0A0A09;
+      --bg: #141312;
+      --bg-subtle: #1D1B19;
+      --fg: #E7E5E4;
+      --fg-muted: #A8A29E;
+      --border: #2E2B27;
+      --accent: #60A5FA;
+      --accent-soft: #1E3A8A;
+      --muted-bar: #78716C;
+      --warn: #FBBF24;
+      --warn-bg: #292012;
+      --code-bg: #0C0C0E;
       --code-fg: #D4D4D8;
     }
     body {
@@ -52,7 +58,9 @@
     }
     .surface-subtle { background-color: var(--bg-subtle); }
     .border-rule { border-color: var(--border); }
+    tbody.border-rule > tr { border-color: var(--border); }
     .text-muted { color: var(--fg-muted); }
+    .text-accent { color: var(--accent); }
     .bar-fill {
       transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -64,7 +72,7 @@
     }
     .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(120, 120, 115, 0.35);
+      background: rgba(120, 113, 108, 0.35);
       border-radius: 9999px;
     }
   </style>
@@ -72,21 +80,22 @@
 <body class="font-sans antialiased">
 
   <!-- Minimal Top Bar -->
-  <header class="border-b border-rule sticky top-0 z-30 backdrop-blur-sm" style="background-color: color-mix(in srgb, var(--bg) 90%, transparent);">
-    <div class="max-w-3xl mx-auto px-5 h-12 flex items-center justify-between text-xs">
-      <div class="flex items-center gap-3 font-mono text-muted">
+  <header class="border-b border-rule sticky top-0 z-30 backdrop-blur-sm" style="background-color: color-mix(in srgb, var(--bg) 92%, transparent);">
+    <div class="max-w-4xl mx-auto px-5 h-12 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2.5 font-mono text-muted">
         <span>bench/omlx</span>
         <span>·</span>
         <span>2026-12-24</span>
       </div>
       <div class="flex items-center gap-4">
         <nav class="hidden sm:flex items-center gap-4 text-muted">
-          <a href="#numbers" class="hover:underline underline-offset-4">Numbers</a>
+          <a href="#numbers" class="hover:underline underline-offset-4">Head-to-Head</a>
           <a href="#models" class="hover:underline underline-offset-4">4-Model Run</a>
+          <a href="#stress-106k" class="hover:underline underline-offset-4">106K Stress Test</a>
           <a href="#logs" class="hover:underline underline-offset-4">Logs</a>
           <a href="#notes" class="hover:underline underline-offset-4">Notes</a>
         </nav>
-        <button id="themeToggle" type="button" class="font-mono text-xs px-2 py-1 border border-rule rounded hover:opacity-80 transition-opacity cursor-pointer" aria-label="Toggle color theme">
+        <button id="themeToggle" type="button" class="font-mono text-xs px-2.5 py-1 border border-rule rounded hover:opacity-80 transition-opacity cursor-pointer" aria-label="Toggle color theme">
           <span class="dark:hidden">Dark</span>
           <span class="hidden dark:inline">Light</span>
         </button>
@@ -94,36 +103,62 @@
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-5 py-12 sm:py-16 space-y-12">
+  <main class="max-w-4xl mx-auto px-5 py-12 sm:py-16 space-y-12">
 
     <!-- Article Header -->
     <article class="space-y-5">
       <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
         M5 Pro (48GB) vs M1 Max Mac Studio (24-core, 32GB): oMLX long-context notes
       </h1>
-      <p class="text-sm font-mono text-muted border-b border-rule pb-5">
-        Tested Dec 24, 2026 · oMLX Anthropic Messages API · 45K–58K token real conversations
+      <p class="text-xs sm:text-sm font-mono text-muted border-b border-rule pb-5">
+        Logged Dec 24, 2026 · oMLX Anthropic Messages API · 45K–106K token real multi-turn sessions
       </p>
 
       <div class="space-y-4 text-[15px] leading-relaxed">
         <p>
-          I picked up a refurbished 14-inch M5 Pro (48GB / 1TB) to replace some of the local LLM workload currently sitting on my M1 Max Mac Studio (24-core GPU, 32GB). Rather than running synthetic 512-token benchmarks, I logged real multi-turn sessions in <strong>oMLX</strong> between <strong>45K and 58K tokens</strong> with Paged SSD Prefix Caching and Boundary Cache Snapshots enabled.
+          I picked up a refurbished 14-inch MacBook Pro with an <strong>Apple M5 Pro</strong> (20-core GPU, 48GB unified memory, ~307 GB/s, 1TB SSD) to compare against my existing <strong>M1 Max Mac Studio</strong> (24-core GPU, 32GB unified memory, ~400 GB/s). Instead of synthetic short-context tests, all numbers below come directly from real multi-turn <strong>oMLX</strong> server logs with Paged SSD Prefix Caching, and Boundary Cache Snapshots enabled. The 106K stress test also used Affine8 KV compression.
         </p>
         <p>
-          <strong>The short version:</strong> despite the M1 Max having higher nominal memory bandwidth (~400 GB/s vs ~307 GB/s on the M5 Pro), the M5 Pro beat it handily on <code class="font-mono text-[13px] surface-subtle px-1 py-0.5 rounded">gpt-oss-20b-MXFP4-Q8</code> — decoding at <strong>49.8 tok/s</strong> (vs 26.7–28.8 tok/s), cutting cold prefill from <strong>~121s to ~22s</strong> (~5.0× faster per token), and reconstructing prefix caches in single-digit milliseconds instead of nearly a full second.
+          <strong>TL;DR:</strong> Despite lower nominal memory bandwidth, the M5 Pro outperforms the 24-core M1 Max across the board on <code class="font-mono text-[13px] surface-subtle px-1 py-0.5 rounded">gpt-oss-20b-MXFP4-Q8</code> — decoding at <strong>49.8 tok/s</strong> (vs 26.7–28.8 tok/s), speeding up cold prefill by <strong>~5.0×</strong> per token (22s vs 121s), restoring cached prefixes at up to <strong>17.2 GB/s</strong> as reported by oMLX, and completing a 10-turn <strong>106K-token</strong> stress test on <code class="font-mono text-[13px] surface-subtle px-1 py-0.5 rounded">Qwen3.8-27B-oQ4e-mtp</code> with zero crashes.
         </p>
       </div>
     </article>
 
+    <!-- Hero Summary Strip (Editorial Hairline Grid) -->
+    <section aria-label="Headline benchmark metrics" class="border-y border-rule py-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="space-y-1">
+          <div class="text-xs font-mono text-muted uppercase tracking-wide">Peak Decode</div>
+          <div class="font-serif text-2xl sm:text-3xl font-bold text-accent">49.8 <span class="text-sm font-mono font-normal text-muted">tok/s</span></div>
+          <div class="text-xs font-mono text-muted">gpt-oss-20b-MXFP4-Q8</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-mono text-muted uppercase tracking-wide">Prefill Speedup</div>
+          <div class="font-serif text-2xl sm:text-3xl font-bold">~5.0×</div>
+          <div class="text-xs font-mono text-muted">per token · 22s vs 121s</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-mono text-muted uppercase tracking-wide">SSD Prefetch Peak</div>
+          <div class="font-serif text-2xl sm:text-3xl font-bold">17.2 <span class="text-sm font-mono font-normal text-muted">GB/s</span></div>
+          <div class="text-xs font-mono text-muted">oMLX-reported · 3.46 GB in 0.2s</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-mono text-muted uppercase tracking-wide">Max Stress Context</div>
+          <div class="font-serif text-2xl sm:text-3xl font-bold">106K <span class="text-sm font-mono font-normal text-muted">tok</span></div>
+          <div class="text-xs font-mono text-muted">Qwen3.8-27B + Affine8</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Hardware Specs -->
-    <section class="border-t border-rule pt-8 space-y-4">
-      <h2 class="font-serif text-xl font-semibold">Hardware &amp; software setup</h2>
+    <section class="space-y-4">
+      <h2 class="font-serif text-xl font-semibold">Test environment</h2>
       <div class="overflow-x-auto custom-scroll">
-        <table class="w-full text-sm border-collapse">
-          <tbody class="divide-y border-rule text-left">
+        <table class="w-full text-sm border-collapse text-left">
+          <tbody class="divide-y border-rule">
             <tr>
-              <th class="py-2.5 pr-4 font-semibold w-40 align-top">MacBook Pro 14″</th>
-              <td class="py-2.5 font-mono text-[13px]">Apple M5 Pro (18-core CPU / 20-core GPU), 48GB unified memory (~307 GB/s), 1TB SSD · Refurbished</td>
+              <th class="py-2.5 pr-4 font-semibold w-44 align-top">MacBook Pro 14″</th>
+              <td class="py-2.5 font-mono text-[13px]">Apple M5 Pro (20-core GPU), 48GB unified memory (~307 GB/s), 1TB SSD · Refurbished</td>
             </tr>
             <tr>
               <th class="py-2.5 pr-4 font-semibold align-top">Mac Studio</th>
@@ -131,11 +166,7 @@
             </tr>
             <tr>
               <th class="py-2.5 pr-4 font-semibold align-top">Inference engine</th>
-              <td class="py-2.5 font-mono text-[13px]">oMLX (Paged SSD Prefix Cache + Boundary Cache Snapshots, Anthropic Messages API)</td>
-            </tr>
-            <tr>
-              <th class="py-2.5 pr-4 font-semibold align-top">Context window</th>
-              <td class="py-2.5 font-mono text-[13px]">45,067 – 58,093 tokens (multi-turn, real prompts)</td>
+              <td class="py-2.5 font-mono text-[13px]">oMLX (Paged SSD Prefix Cache, Boundary Cache Snapshots, Anthropic Messages API)</td>
             </tr>
           </tbody>
         </table>
@@ -146,17 +177,16 @@
     <section id="numbers" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
         <div>
-          <h2 class="font-serif text-xl font-semibold">Raw numbers: M5 Pro vs M1 Max (24-core)</h2>
+          <h2 class="font-serif text-xl font-semibold">Head-to-head: M5 Pro (48GB) vs M1 Max (24-core, 32GB)</h2>
           <p class="text-sm text-muted mt-0.5">
             Same model: <code class="font-mono text-xs">gpt-oss-20b-MXFP4-Q8</code> (~11.38 GB MoE)
           </p>
         </div>
 
-        <!-- Clean underline/border metric switcher -->
         <div class="inline-flex border border-rule rounded overflow-hidden text-xs font-mono self-start sm:self-auto" role="tablist">
           <button type="button" data-metric="decode" class="metric-tab px-2.5 py-1.5 font-semibold surface-subtle cursor-pointer border-r border-rule">Decode</button>
-          <button type="button" data-metric="prefill" class="metric-tab px-2.5 py-1.5 text-muted cursor-pointer border-r border-rule">Prefill</button>
-          <button type="button" data-metric="cache" class="metric-tab px-2.5 py-1.5 text-muted cursor-pointer">Cache</button>
+          <button type="button" data-metric="prefill" class="metric-tab px-2.5 py-1.5 text-muted cursor-pointer border-r border-rule">Cold Prefill</button>
+          <button type="button" data-metric="cache" class="metric-tab px-2.5 py-1.5 text-muted cursor-pointer">Cache Reconstruct</button>
         </div>
       </div>
 
@@ -164,7 +194,7 @@
       <div class="surface-subtle border border-rule rounded p-5 space-y-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs">
           <span id="h2hTitle" class="font-semibold">Decode speed (tok/s) — higher is better</span>
-          <span id="h2hDelta" class="font-mono" style="color: var(--m5);">M5 Pro: +73% to +86% faster</span>
+          <span id="h2hDelta" class="font-mono text-accent">M5 Pro: +73% to +86% faster</span>
         </div>
 
         <div class="space-y-3 text-xs font-mono">
@@ -174,7 +204,7 @@
               <span id="h2hM5Val" class="font-semibold">49.8 tok/s</span>
             </div>
             <div class="h-3 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-              <div id="h2hM5Bar" class="bar-fill h-full" style="width: 100%; background-color: var(--m5);"></div>
+              <div id="h2hM5Bar" class="bar-fill h-full" style="width: 100%; background-color: var(--accent);"></div>
             </div>
           </div>
 
@@ -184,7 +214,7 @@
               <span id="h2hM1Val">26.7–28.8 tok/s</span>
             </div>
             <div class="h-3 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-              <div id="h2hM1Bar" class="bar-fill h-full" style="width: 56%; background-color: var(--m1);"></div>
+              <div id="h2hM1Bar" class="bar-fill h-full" style="width: 55.8%; background-color: var(--muted-bar);"></div>
             </div>
           </div>
         </div>
@@ -193,168 +223,356 @@
         </p>
       </div>
 
-      <!-- Compact Table -->
+      <!-- Head-to-Head Table -->
       <div class="overflow-x-auto custom-scroll">
         <table class="w-full text-sm border-collapse text-left">
           <thead>
             <tr class="border-b-2 border-rule text-xs font-mono text-muted">
               <th class="py-2 pr-4 font-medium">Metric</th>
               <th class="py-2 pr-4 font-medium">M5 Pro (48GB)</th>
-              <th class="py-2 pr-4 font-medium">M1 Max (24c, 32GB)</th>
+              <th class="py-2 pr-4 font-medium">M1 Max (24-core, 32GB)</th>
               <th class="py-2 font-medium">Delta</th>
             </tr>
           </thead>
           <tbody class="divide-y border-rule font-mono text-[13px]">
             <tr>
-              <td class="py-2.5 pr-4 font-sans font-medium">Decode speed</td>
-              <td class="py-2.5 pr-4 font-semibold" style="color: var(--m5);">49.8 tok/s</td>
+              <td class="py-2.5 pr-4 font-sans font-medium">Cold Prefill</td>
+              <td class="py-2.5 pr-4 font-semibold text-accent">~22 s <span class="text-muted font-normal">(45K ctx)</span></td>
+              <td class="py-2.5 pr-4 text-muted">~121 s <span class="font-normal">(49K ctx)</span></td>
+              <td class="py-2.5">~5.0× faster per token</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-sans font-medium">Decode Speed</td>
+              <td class="py-2.5 pr-4 font-semibold text-accent">49.8 tok/s</td>
               <td class="py-2.5 pr-4 text-muted">26.7–28.8 tok/s</td>
               <td class="py-2.5">+73% to +86%</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4 font-sans font-medium">Cold prefill</td>
-              <td class="py-2.5 pr-4 font-semibold" style="color: var(--m5);">~22 s <span class="text-muted font-normal">(45,067 tok)</span></td>
-              <td class="py-2.5 pr-4 text-muted">~121 s <span class="font-normal">(49,272 tok)</span></td>
-              <td class="py-2.5">~5.0× faster per token</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-4 font-sans font-medium">Cache reconstruct</td>
-              <td class="py-2.5 pr-4 font-semibold" style="color: var(--m5);">~7.4–8.0 ms</td>
+              <td class="py-2.5 pr-4 font-sans font-medium">Cache Reconstruct</td>
+              <td class="py-2.5 pr-4 font-semibold text-accent">~7–8 ms</td>
               <td class="py-2.5 pr-4 text-muted">985.3 ms</td>
               <td class="py-2.5">&gt;100× faster</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4 font-sans font-medium">Single-turn total</td>
-              <td class="py-2.5 pr-4">43.24 s <span class="text-muted">(994 tok)</span></td>
-              <td class="py-2.5 pr-4 text-muted">129.18 s (214 tok)<br/>83.52 s (1,864 tok)</td>
+              <td class="py-2.5 pr-4 font-sans font-medium">Single-turn Latency</td>
+              <td class="py-2.5 pr-4">43.2 s</td>
+              <td class="py-2.5 pr-4 text-muted">83.5–129.2 s</td>
               <td class="py-2.5">~2–3× faster</td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <p class="text-sm text-muted leading-relaxed border-l-2 pl-4" style="border-color: var(--m1);">
-        <strong class="text-current">Note on the ~5.0× prefill gap:</strong> The two prompts differ in length, so this compares throughput: ~2,030 tok/s (45,067 tokens in 22.2 s) vs ~408 tok/s (49,272 tokens in 120.7 s). Cold prefill is compute-bound. My Mac Studio has the <strong>24-core GPU</strong> M1 Max (25% less compute than the 32-core variant), which compounds the generational gap against the M5 Pro's 20-core GPU and its newer matrix/MXFP4 execution path.
-      </p>
     </section>
 
-    <!-- M5 Pro 4-Model Benchmark -->
+    <!-- 4-Model M5 Pro Benchmark -->
     <section id="models" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
       <div>
-        <h2 class="font-serif text-xl font-semibold">4-model run on the M5 Pro (48GB)</h2>
-        <p class="text-sm text-muted mt-0.5">One MoE model vs three dense models (one with Multi-Token Prediction) at 45K–58K tokens.</p>
+        <h2 class="font-serif text-xl font-semibold">4-Model M5 Pro Benchmark (45K–58K tokens)</h2>
+        <p class="text-sm text-muted mt-0.5">Comparing MoE vs Dense (with and without Multi-Token Prediction) on the 48GB M5 Pro.</p>
       </div>
 
-      <!-- Simple horizontal bar chart -->
-      <div class="surface-subtle border border-rule rounded p-5 space-y-3 text-xs font-mono">
-        <div class="space-y-1">
-          <div class="flex justify-between">
-            <span>gpt-oss-20b-MXFP4-Q8 <span class="text-muted">(MoE)</span></span>
-            <span class="font-semibold">49.8 tok/s</span>
-          </div>
-          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-            <div class="h-full" style="width: 100%; background-color: var(--m5);"></div>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <div class="flex justify-between">
-            <span>DeepSeek-V4-Pro-Qwen3.5-9B <span class="text-muted">(Dense)</span></span>
-            <span>28.4–29.7 tok/s</span>
-          </div>
-          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-            <div class="h-full" style="width: 59.6%; background-color: var(--m1);"></div>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <div class="flex justify-between">
-            <span>Qwen3.8-27B-oQ4e-mtp <span class="text-muted">(Dense + MTP)</span></span>
-            <span>24.2 tok/s</span>
-          </div>
-          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-            <div class="h-full" style="width: 48.6%; background-color: var(--m1);"></div>
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <div class="flex justify-between">
-            <span>Muse-Glimmer-1.5-30B-Uncensored <span class="text-muted">(Dense)</span></span>
-            <span>15.4 tok/s</span>
-          </div>
-          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
-            <div class="h-full" style="width: 30.9%; background-color: var(--m1);"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Full 4-Model Table -->
       <div class="overflow-x-auto custom-scroll">
-        <table class="w-full text-xs border-collapse text-left whitespace-nowrap">
+        <table class="w-full text-xs sm:text-[13px] border-collapse text-left whitespace-nowrap">
           <thead>
             <tr class="border-b-2 border-rule font-mono text-muted">
               <th class="py-2 pr-4 font-medium">Model</th>
-              <th class="py-2 pr-4 font-medium">Arch / Engine</th>
-              <th class="py-2 pr-4 font-medium">Weights (actual/est)</th>
+              <th class="py-2 pr-4 font-medium">Arch</th>
+              <th class="py-2 pr-4 font-medium">Weights</th>
               <th class="py-2 pr-4 font-medium">Context</th>
               <th class="py-2 pr-4 font-medium">Prefill</th>
               <th class="py-2 pr-4 font-medium">Decode</th>
-              <th class="py-2 pr-4 font-medium">KV delta</th>
-              <th class="py-2 font-medium">SSD prefetch</th>
+              <th class="py-2 font-medium">Notes / SSD Prefetch</th>
             </tr>
           </thead>
           <tbody class="divide-y border-rule font-mono">
             <tr>
               <td class="py-2.5 pr-4 font-semibold">gpt-oss-20b-MXFP4-Q8</td>
-              <td class="py-2.5 pr-4 text-muted">MoE / BatchedEngine</td>
-              <td class="py-2.5 pr-4">11.37 / 11.81 GB</td>
-              <td class="py-2.5 pr-4">45,067</td>
+              <td class="py-2.5 pr-4 text-muted">MoE</td>
+              <td class="py-2.5 pr-4">11.37 GB</td>
+              <td class="py-2.5 pr-4">45K</td>
               <td class="py-2.5 pr-4">~22 s</td>
-              <td class="py-2.5 pr-4 font-semibold" style="color: var(--m5);">49.8 tok/s</td>
-              <td class="py-2.5 pr-4">+1.04 GB</td>
-              <td class="py-2.5 text-muted">—</td>
+              <td class="py-2.5 pr-4 font-semibold text-accent">49.8 tok/s</td>
+              <td class="py-2.5 text-muted">Daily speed flagship</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4">DeepSeek-V4-Pro-Qwen3.5-9B<br/><span class="text-[11px] text-muted">UNCENSORED-heretic-OptiQ-4bit</span></td>
-              <td class="py-2.5 pr-4 text-muted">Dense / VLMBatchedEngine</td>
-              <td class="py-2.5 pr-4">~8.2 GB</td>
-              <td class="py-2.5 pr-4">54K–58K</td>
-              <td class="py-2.5 pr-4">~54 s</td>
-              <td class="py-2.5 pr-4">28.4–29.7 tok/s</td>
-              <td class="py-2.5 pr-4">+0.10–0.24 GB</td>
-              <td class="py-2.5">14,420–16,458 MB/s (0.1s)</td>
+              <td class="py-2.5 pr-4">Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit</td>
+              <td class="py-2.5 pr-4 text-muted">Dense</td>
+              <td class="py-2.5 pr-4">~16–19 GB</td>
+              <td class="py-2.5 pr-4">54.5–56K</td>
+              <td class="py-2.5 pr-4 text-muted">—</td>
+              <td class="py-2.5 pr-4">15.4 tok/s</td>
+              <td class="py-2.5">14,851 MB/s SSD prefetch</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-4">Qwen3.8-27B-oQ4e-mtp</td>
-              <td class="py-2.5 pr-4 text-muted">Dense+MTP / VLMBatchedEngine</td>
-              <td class="py-2.5 pr-4">16.57 / 17.13 GB</td>
-              <td class="py-2.5 pr-4">56,615</td>
+              <td class="py-2.5 pr-4 text-muted">Dense + MTP</td>
+              <td class="py-2.5 pr-4">16.57 GB</td>
+              <td class="py-2.5 pr-4">56.6K</td>
               <td class="py-2.5 pr-4">~159 s</td>
               <td class="py-2.5 pr-4">24.2 tok/s</td>
-              <td class="py-2.5 pr-4">+3.39 GB</td>
-              <td class="py-2.5 text-muted">—</td>
+              <td class="py-2.5">85% MTP accept</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-4">Muse-Glimmer-1.5-30B<br/><span class="text-[11px] text-muted">Uncensored-MLX-4bit</span></td>
-              <td class="py-2.5 pr-4 text-muted">Dense / VLMBatchedEngine</td>
-              <td class="py-2.5 pr-4">~16–19 GB</td>
-              <td class="py-2.5 pr-4">54.5K–56K</td>
-              <td class="py-2.5 pr-4 text-muted">—</td>
-              <td class="py-2.5 pr-4">15.4 tok/s</td>
-              <td class="py-2.5 pr-4">+0.02 GB incr.</td>
-              <td class="py-2.5">14,851 MB/s (0.1s)</td>
+              <td class="py-2.5 pr-4">DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED</td>
+              <td class="py-2.5 pr-4 text-muted">Dense</td>
+              <td class="py-2.5 pr-4">~8.2 GB</td>
+              <td class="py-2.5 pr-4">54–58K</td>
+              <td class="py-2.5 pr-4">~54 s</td>
+              <td class="py-2.5 pr-4">28.4–29.7 tok/s</td>
+              <td class="py-2.5">14.4–16.5 GB/s SSD prefetch</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Collapsible Raw Logs -->
+    <!-- Long-Context Stress Test: Qwen3.8-27B (54K -> 106K Tokens, Affine8) -->
+    <section id="stress-106k" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
+      <div class="space-y-2">
+        <h2 class="font-serif text-xl font-semibold">Long-Context Stress Test: Qwen3.8-27B-oQ4e-mtp (54K → 106K Tokens, Affine8)</h2>
+        <p class="text-[15px] leading-relaxed">
+          Enabling <strong>Affine8 8-bit KV cache compression</strong> converted <strong>15/16 KVCache layers</strong> (skipping the last layer), cutting estimated KV memory per 64-token block from <strong>4.00 MB → 2.15 MB</strong>. With that setting, a continuous 10-turn creative writing session reached <strong>106K tokens</strong> — including a single <strong>14,288-token</strong> long-story generation run — on the 48GB M5 Pro.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-sm border-collapse">
+          <tbody class="divide-y border-rule text-left">
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">KV cache</th>
+              <td class="py-2.5 font-mono text-[13px]">affine8 (8-bit), applied to 15 of the 16 KV cache layers</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">MTP</th>
+              <td class="py-2.5 font-mono text-[13px]">Enabled (Lightning MTP)</td>
+            </tr>
+            <tr>
+              <th class="py-2.5 pr-4 font-semibold w-40 align-top">Peak context</th>
+              <td class="py-2.5 font-mono text-[13px]">106,204 tokens (105,370 prompt + 834 output, uid=9)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Highlight Callout for Hard Memory Pressure Recovery -->
+      <div class="border border-rule rounded p-4 text-sm leading-relaxed" style="background-color: var(--warn-bg);">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wide" style="color: var(--warn);">Memory Guard Telemetry (uid=5 · 99.5K ctx)</span>
+        <p class="mt-1">
+          During <code class="font-mono text-xs">uid=5</code>, process memory briefly crossed the hard threshold at <strong>28.3 GB</strong> (hard=27.2 GB). oMLX's <code class="font-mono text-xs">process_memory_enforcer</code> drained pooled Metal buffers and auto-recovered back to <strong>20.1 GB</strong> (<code class="font-mono text-xs">ok</code>) in <strong>1 second</strong> — zero OOM, zero crash.
+        </p>
+      </div>
+
+      <!-- Turn-by-Turn Table -->
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-xs border-collapse text-left whitespace-nowrap">
+          <thead>
+            <tr class="border-b-2 border-rule font-mono text-muted">
+              <th class="py-2 pr-3 font-medium">Turn</th>
+              <th class="py-2 pr-3 font-medium">Context</th>
+              <th class="py-2 pr-3 font-medium">Prefilled</th>
+              <th class="py-2 pr-3 font-medium">Prefill</th>
+              <th class="py-2 pr-3 font-medium">Output</th>
+              <th class="py-2 pr-3 font-medium">Wall Time</th>
+              <th class="py-2 pr-3 font-medium">Decode</th>
+              <th class="py-2 pr-3 font-medium">Tok/cycle</th>
+              <th class="py-2 pr-3 font-medium">MTP Accept</th>
+              <th class="py-2 font-medium">Notes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y border-rule font-mono">
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=0</td>
+              <td class="py-2 pr-3">294</td>
+              <td class="py-2 pr-3">294</td>
+              <td class="py-2 pr-3">—</td>
+              <td class="py-2 pr-3">220 tok</td>
+              <td class="py-2 pr-3 text-muted">24.6 s</td>
+              <td class="py-2 pr-3">9.7 tok/s</td>
+              <td class="py-2 pr-3">2.86</td>
+              <td class="py-2 pr-3">73.4%</td>
+              <td class="py-2 text-muted">Warm-up</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=1</td>
+              <td class="py-2 pr-3">54.0K</td>
+              <td class="py-2 pr-3">54,012</td>
+              <td class="py-2 pr-3">165.8 s</td>
+              <td class="py-2 pr-3">4,304 tok</td>
+              <td class="py-2 pr-3">360.5 s</td>
+              <td class="py-2 pr-3">22.5 tok/s</td>
+              <td class="py-2 pr-3">2.71</td>
+              <td class="py-2 pr-3">74.3%</td>
+              <td class="py-2 text-muted">Cold 54K prefill</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=2</td>
+              <td class="py-2 pr-3">65.5K</td>
+              <td class="py-2 pr-3">18,368</td>
+              <td class="py-2 pr-3">68.2 s</td>
+              <td class="py-2 pr-3">800 tok</td>
+              <td class="py-2 pr-3">96.3 s</td>
+              <td class="py-2 pr-3">28.7 tok/s</td>
+              <td class="py-2 pr-3">3.33</td>
+              <td class="py-2 pr-3">81.7%</td>
+              <td class="py-2 text-muted">15.4 GB/s SSD prefetch</td>
+            </tr>
+            <tr class="surface-subtle">
+              <td class="py-2 pr-3 font-semibold">uid=3</td>
+              <td class="py-2 pr-3">67.8K</td>
+              <td class="py-2 pr-3">2,229</td>
+              <td class="py-2 pr-3">9.4 s</td>
+              <td class="py-2 pr-3 font-semibold">14,288 tok</td>
+              <td class="py-2 pr-3">659.5 s</td>
+              <td class="py-2 pr-3">22.0 tok/s</td>
+              <td class="py-2 pr-3">2.57</td>
+              <td class="py-2 pr-3">69.2%</td>
+              <td class="py-2 font-sans font-medium">Long story generation (~11 min)</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=4</td>
+              <td class="py-2 pr-3">95.9K</td>
+              <td class="py-2 pr-3">16,017</td>
+              <td class="py-2 pr-3">74.1 s</td>
+              <td class="py-2 pr-3">3,406 tok</td>
+              <td class="py-2 pr-3">187.9 s</td>
+              <td class="py-2 pr-3">30.1 tok/s</td>
+              <td class="py-2 pr-3">3.81</td>
+              <td class="py-2 pr-3">77.3%</td>
+              <td class="py-2 text-muted">High MTP throughput</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=5</td>
+              <td class="py-2 pr-3">99.5K</td>
+              <td class="py-2 pr-3">5,334</td>
+              <td class="py-2 pr-3">28.4 s</td>
+              <td class="py-2 pr-3">4,243 tok</td>
+              <td class="py-2 pr-3">204.0 s</td>
+              <td class="py-2 pr-3">24.3 tok/s</td>
+              <td class="py-2 pr-3">3.03</td>
+              <td class="py-2 pr-3">73.1%</td>
+              <td class="py-2" style="color: var(--warn);">Hard pressure 28.3GB → 20.1GB (1s)</td>
+            </tr>
+            <tr class="surface-subtle">
+              <td class="py-2 pr-3 font-semibold">uid=6</td>
+              <td class="py-2 pr-3">104.0K</td>
+              <td class="py-2 pr-3">3,671</td>
+              <td class="py-2 pr-3">20.6 s</td>
+              <td class="py-2 pr-3">190 tok</td>
+              <td class="py-2 pr-3">27.3 s</td>
+              <td class="py-2 pr-3 font-semibold text-accent">31.1 tok/s</td>
+              <td class="py-2 pr-3">3.96</td>
+              <td class="py-2 pr-3 font-semibold text-accent">92.5%</td>
+              <td class="py-2 font-sans font-medium">Peak decode &amp; MTP accept</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=7</td>
+              <td class="py-2 pr-3">104.4K</td>
+              <td class="py-2 pr-3">381</td>
+              <td class="py-2 pr-3">2.5 s</td>
+              <td class="py-2 pr-3">621 tok</td>
+              <td class="py-2 pr-3">26.0 s</td>
+              <td class="py-2 pr-3">27.1 tok/s</td>
+              <td class="py-2 pr-3">3.43</td>
+              <td class="py-2 pr-3">80.1%</td>
+              <td class="py-2">16,987 MB/s SSD prefetch</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=8</td>
+              <td class="py-2 pr-3">105.1K</td>
+              <td class="py-2 pr-3">656</td>
+              <td class="py-2 pr-3">4.2 s</td>
+              <td class="py-2 pr-3">193 tok</td>
+              <td class="py-2 pr-3">12.0 s</td>
+              <td class="py-2 pr-3">26.6 tok/s</td>
+              <td class="py-2 pr-3">3.45</td>
+              <td class="py-2 pr-3">83.3%</td>
+              <td class="py-2 text-muted">13,706 MB/s SSD prefetch</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-3 font-semibold">uid=9</td>
+              <td class="py-2 pr-3">105.4K</td>
+              <td class="py-2 pr-3">271</td>
+              <td class="py-2 pr-3">2.1 s</td>
+              <td class="py-2 pr-3">835 tok</td>
+              <td class="py-2 pr-3">48.2 s</td>
+              <td class="py-2 pr-3">18.4 tok/s</td>
+              <td class="py-2 pr-3">2.35</td>
+              <td class="py-2 pr-3">63.3%</td>
+              <td class="py-2 font-semibold">17,199 MB/s SSD prefetch (peak)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-xs text-muted">
+        "Prefilled" counts the prompt tokens not served from cache. Prefill time runs from the capacity reservation to the start of MTP decoding. uid=0 ran while uid=1 was prefilling, so its speed is not representative and it may have slowed uid=1 slightly.
+      </p>
+
+      <ul class="space-y-4 text-[15px] leading-relaxed list-disc pl-5 marker:text-stone-400">
+        <li>
+          <strong>Speed followed draft acceptance, not context length:</strong>
+          uid=6 (31.1 tok/s) and uid=9 (18.4 tok/s) both had about 105K tokens of context. The difference was 3.96 vs 2.35 tokens per MTP cycle.
+        </li>
+        <li>
+          <strong>The cache helps only up to where the prompt changes:</strong>
+          uid=7 to uid=9 reused almost everything and started decoding in 2 to 4 s. uid=2 and uid=4 had to re-prefill 16K to 18K tokens, which took 68 to 74 s.
+        </li>
+        <li>
+          <strong>Cache reconstruct was slower than in the gpt-oss-20b run:</strong>
+          27 to 514 ms for 47K to 105K cached tokens, not single-digit milliseconds. That is still negligible next to prefill.
+        </li>
+        <li>
+          <strong>Other apps limited the memory available:</strong>
+          oMLX could use only 27 to 28.5 GB of its 44.16 GB cap, so it cut prefill chunk sizes on five turns. Closing other apps first should help prefill.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Collapsible Raw Log Snippets -->
     <section id="logs" class="border-t border-rule pt-8 space-y-4 scroll-mt-16">
       <h2 class="font-serif text-xl font-semibold">Raw oMLX log excerpts</h2>
-      <p class="text-sm text-muted">Expand to see lines pulled from the server logs. The M5 Pro cache reconstruct time (~7.4–8.0 ms) is not shown in these excerpts.</p>
+      <p class="text-sm text-muted">Expand to see log lines from Dec 24, 2026. The M5 Pro cache reconstruct time (~7–8 ms) is not shown in these excerpts.</p>
 
       <div class="space-y-2.5">
+        <details class="border border-rule rounded overflow-hidden">
+          <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
+            <span>gpt-oss-20b-MXFP4-Q8 — M5 Pro (48GB) vs M1 Max (24-core, 32GB)</span>
+            <span class="text-muted">+</span>
+          </summary>
+          <pre class="log-box p-4 font-mono text-[11px] sm:text-xs overflow-x-auto custom-scroll leading-relaxed"># M5 Pro (14-inch, 48GB)
+2026-12-24 11:16:57,489 - Reserved prefill capacity for 45067 tokens across 12 caches (+1.04GB)
+2026-12-24 11:17:19,686 - Harmony parser initialized: 7 special tokens, 2 stop tokens
+2026-12-24 11:17:39,685 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 994 tokens in 43.24s (49.8 tok/s)
+
+# M1 Max Mac Studio (24-core GPU, 32GB)
+2026-12-24 11:34:39,433 - Reserved prefill capacity for 49272 tokens across 12 caches (+1.14GB)
+2026-12-24 11:36:40,108 - Harmony parser initialized: 7 special tokens, 2 stop tokens
+2026-12-24 11:36:47,609 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 214 tokens in 129.18s (28.8 tok/s)
+2026-12-24 11:36:50,687 - Prefix cache restore: cached=49270 suffix=3268 lookup=2.638ms reconstruct=985.257ms
+2026-12-24 11:38:12,969 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 1864 tokens in 83.52s (26.7 tok/s)</pre>
+        </details>
+
+        <details class="border border-rule rounded overflow-hidden">
+          <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
+            <span>Qwen3.8-27B-oQ4e-mtp — Affine8, 14.3K story, memory recovery, 17.2 GB/s SSD</span>
+            <span class="text-muted">+</span>
+          </summary>
+          <pre class="log-box p-4 font-mono text-[11px] sm:text-xs overflow-x-auto custom-scroll leading-relaxed">2026-12-24 17:18:23,221 - Estimated memory per 64-token block: 4.00 MB
+2026-12-24 17:18:23,278 - KV cache compression enabled for VLM: affine8, 8.0 bits
+2026-12-24 17:18:23,283 - Estimated memory per 64-token block: 2.15 MB
+2026-12-24 17:18:23,395 - affine8: converted 15/64 cache layers to 8.0-bit, skipped last KVCache layer
+2026-12-24 17:37:08,074 - MTP[3] finish=stop tokens=14288 cycles=5565 tok/cycle=2.57 accept=8437/12190 (69.2%)
+2026-12-24 17:37:08,108 - Anthropic message: model=Qwen3.8-27B-oQ4e-mtp, 14287 tokens in 659.49s (22.0 tok/s)
+2026-12-24 17:40:17,919 - Prefix cache restore: source=paged cached=94208 suffix=5334 blocks=46 lookup=3.462ms reconstruct=514.295ms promote=True
+2026-12-24 17:40:29,324 - Prefill throttled: chunk 2048 -&gt; 352 (usage 20.93GB vs sizing target 25.59GB, dynamic ceiling 27.82GB, per_token=13583.1KB, floor=32)
+2026-12-24 17:41:48,169 - Memory pressure level: ok -> hard (current=28.3GB, soft=25.8GB, hard=27.2GB, ceiling=28.6GB)
+2026-12-24 17:41:49,171 - Memory pressure level: hard -> ok (current=20.1GB, soft=25.9GB, hard=27.3GB, ceiling=28.7GB)
+2026-12-24 17:44:08,948 - MTP[6] finish=stop tokens=190 cycles=48 tok/cycle=3.96 accept=135/146 (92.5%)
+2026-12-24 17:44:08,980 - Anthropic message: model=Qwen3.8-27B-oQ4e-mtp, 189 tokens in 27.30s (31.1 tok/s)
+2026-12-24 17:44:48,648 - SSD prefetch for 46cfa731 done: 52/52 blocks, 3.46 GB in 0.2s (17199 MB/s)
+2026-12-24 17:45:36,554 - Using boundary cache snapshot: storing 105365/106204 tokens (tail terminal, 0 intermediate snapshots)</pre>
+        </details>
+
         <details class="border border-rule rounded overflow-hidden">
           <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
             <span>Qwen3.8-27B-oQ4e-mtp — MTP telemetry (85.0% accept rate, 4.08 tok/cycle)</span>
@@ -377,51 +595,24 @@
 2026-12-24 11:10:15,582 - SSD prefetch done: 27/27 blocks, 1.65 GB in 0.1s (16458 MB/s)
 2026-12-24 11:11:06,423 - Anthropic message: 1427 tokens in 50.95s (29.7 tok/s)</pre>
         </details>
-
-        <details class="border border-rule rounded overflow-hidden">
-          <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
-            <span>gpt-oss-20b-MXFP4-Q8 — M5 Pro (48GB) vs M1 Max (24-core, 32GB)</span>
-            <span class="text-muted">+</span>
-          </summary>
-          <pre class="log-box p-4 font-mono text-[11px] sm:text-xs overflow-x-auto custom-scroll leading-relaxed"># M5 Pro (14-inch, 48GB)
-2026-12-24 11:16:57,489 - Reserved prefill capacity for 45067 tokens across 12 caches (+1.04GB)
-2026-12-24 11:17:19,686 - Harmony parser initialized: 7 special tokens, 2 stop tokens
-2026-12-24 11:17:39,685 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 994 tokens in 43.24s (49.8 tok/s)
-
-# M1 Max Mac Studio (24-core GPU, 32GB)
-2026-12-24 11:34:39,433 - Reserved prefill capacity for 49272 tokens across 12 caches (+1.14GB)
-2026-12-24 11:36:40,108 - Harmony parser initialized: 7 special tokens, 2 stop tokens
-2026-12-24 11:36:47,609 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 214 tokens in 129.18s (28.8 tok/s)
-2026-12-24 11:36:50,687 - Prefix cache restore: cached=49270 suffix=3268 lookup=2.638ms reconstruct=985.257ms
-2026-12-24 11:38:12,969 - Anthropic message: model=gpt-oss-20b-MXFP4-Q8, 1864 tokens in 83.52s (26.7 tok/s)</pre>
-        </details>
       </div>
     </section>
 
-    <!-- What actually surprised me / Notes & Caveats -->
-    <section id="notes" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
-      <h2 class="font-serif text-xl font-semibold">What actually surprised me &amp; caveats</h2>
-
-      <ul class="space-y-4 text-[15px] leading-relaxed list-disc pl-5 marker:text-slate-400">
+    <!-- Engineering Notes -->
+    <section id="notes" class="border-t border-rule pt-8 space-y-5 scroll-mt-16">
+      <h2 class="font-serif text-xl font-semibold">Engineering notes</h2>
+      <ul class="space-y-4 text-[15px] leading-relaxed list-disc pl-5 marker:text-stone-400">
         <li>
-          <strong>A 20B MoE beat a 9B dense model by ~70%:</strong>
-          On unified memory, decode speed tracks <em>active</em> parameters per token, not total weights. <code class="font-mono text-[13px]">gpt-oss-20b-MXFP4-Q8</code> runs through the pure-text <code class="font-mono text-[13px]">BatchedEngine</code> with only a fraction of its experts active per token, hitting <strong>49.8 tok/s</strong> while keeping the fans quiet — compared to 28.4–29.7 tok/s on the 9B dense VLM engine.
+          <strong>Power delivery caveat (35W dual charger):</strong>
+          Running the initial benchmark suite on a <strong>35W dual-port MacBook Air charger</strong> (with an iPhone attached) caused battery drain under sustained load. Use the stock <strong>70W or 96W adapter</strong> for long local inference runs.
         </li>
         <li>
-          <strong>SSD prefix caching changes how long context feels:</strong>
-          oMLX reported prefetching 1.44–1.65 GB of cached prefix at <strong>14.4–16.5 GB/s</strong>, restoring 54K+ tokens in <strong>0.1 seconds</strong>. Some of that may have come from macOS's in-memory file cache, so don't read it as raw SSD speed. As long as you stay in the same thread, you completely avoid the 2+ minute cold prefill on dense 27B–30B models.
+          <strong>3-model retention plan (dropping the 9B model):</strong>
+          Keeping <code class="font-mono text-[13px]">gpt-oss-20b-MXFP4-Q8</code> (daily speed/MoE flagship), <code class="font-mono text-[13px]">Qwen3.8-27B-oQ4e-mtp</code> (long-context + Affine8), and <code class="font-mono text-[13px]">Muse-Glimmer-1.5-30B-Uncensored</code> (heavy PDF/reasoning). Dropping <code class="font-mono text-[13px]">DeepSeek-V4-Pro-Qwen3.5-9B</code> — the 20B MoE is faster and the 30B handles uncensored tasks better.
         </li>
         <li>
-          <strong>Power caveat — don't use a 35W charger:</strong>
-          I ran this suite while plugged into a <strong>35W dual-port MacBook Air charger</strong> (sharing power with an iPhone). Sustained GPU + SSD load outpaced the brick and drained the M5 Pro battery down to <strong>88%</strong>. Use the 70W or 96W charger for heavy local runs.
-        </li>
-        <li>
-          <strong>What I'm keeping on disk (&lt;45 GB total):</strong>
-          Keeping <code class="font-mono text-[13px]">gpt-oss-20b-MXFP4-Q8</code> (daily speed), <code class="font-mono text-[13px]">Qwen3.8-27B-oQ4e-mtp</code> (balanced multi-turn), and <code class="font-mono text-[13px]">Muse-Glimmer-1.5-30B-Uncensored</code> (heavy PDF/reasoning). Dropping the 9B model — the 20B MoE is faster and the 30B covers uncensored tasks.
-        </li>
-        <li>
-          <strong>Cluster note:</strong>
-          Pairing the M5 Pro (48GB) and M1 Max Mac Studio (32GB) in oMLX Cluster gives <strong>~80GB combined memory</strong> for 70B+ models, provided they're linked over <strong>Thunderbolt Bridge</strong>. Wi-Fi latency kills pipeline-parallel token speeds.
+          <strong>Dual-machine role split &amp; cluster option:</strong>
+          The <strong>M1 Max Mac Studio (32GB)</strong> stays on as a 24/7 home server. It can also be linked to the M5 Pro over <strong>Thunderbolt Bridge</strong> whenever ~80GB combined memory is needed for larger 70B+ models.
         </li>
       </ul>
     </section>
@@ -429,7 +620,7 @@
   </main>
 
   <footer class="border-t border-rule py-8">
-    <div class="max-w-3xl mx-auto px-5 flex flex-col sm:flex-row justify-between gap-2 text-xs font-mono text-muted">
+    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row justify-between gap-2 text-xs font-mono text-muted">
       <span>Logged Dec 24, 2026</span>
       <span>M5 Pro (48GB) · M1 Max (24-core, 32GB) · oMLX</span>
     </div>
@@ -455,16 +646,16 @@
       prefill: {
         title: 'Cold prefill time (s) — lower is better',
         delta: 'M5 Pro: ~5.0× faster per token',
-        m5Val: '~22 s (45,067 tok)',
+        m5Val: '~22 s (45K ctx)',
         m5Width: '18.2%',
-        m1Val: '~121 s (49,272 tok)',
+        m1Val: '~121 s (49K ctx)',
         m1Width: '100%',
-        note: 'Time from prefill capacity reservation to first token generation start. M1 Max is the 24-core GPU variant.'
+        note: 'Time from prefill capacity reservation to first token generation start: ~2,030 tok/s vs ~408 tok/s, since the prompts differ in length. M1 Max is the 24-core GPU variant.'
       },
       cache: {
         title: 'Prefix cache reconstruct (ms) — lower is better',
         delta: 'M5 Pro: >100× faster',
-        m5Val: '~7.4–8.0 ms',
+        m5Val: '~7–8 ms',
         m5Width: '1.5%',
         m1Val: '985.3 ms',
         m1Width: '100%',
@@ -495,5 +686,55 @@
       });
     });
   </script>
+<!-- NAV-WIDGET:START (floating hamburger TOC top-left + back-to-top bottom-right) -->
+<style>
+:root{--nav-bg:var(--bg);--nav-fg:var(--fg);--nav-line:var(--border);--nav-acc:var(--accent);--nav-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media(max-width:1040px){header>div{padding-left:64px!important}}
+html{scroll-behavior:smooth}
+#navw-btn,#navw-top{position:fixed;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid var(--nav-line);background:var(--nav-bg);color:var(--nav-fg);box-shadow:var(--nav-shadow);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit}
+#navw-btn{top:2px;left:10px}
+h1,h2{scroll-margin-top:64px}
+#navw-top{bottom:16px;right:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+#navw-top.show{opacity:1;pointer-events:auto}
+#navw-btn svg,#navw-top svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#navw-panel{position:fixed;z-index:9998;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--nav-bg);color:var(--nav-fg);border-right:1px solid var(--nav-line);box-shadow:var(--nav-shadow);padding:68px 8px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+#navw-panel.open{transform:none}
+#navw-panel a{display:block;padding:6px 10px;border-radius:6px;color:inherit;text-decoration:none;word-break:normal}
+#navw-panel a:hover{background:rgba(127,127,127,.15)}
+#navw-panel a.active{color:var(--nav-acc);font-weight:600;background:rgba(127,127,127,.12)}
+#navw-panel a.l1{font-weight:600}
+#navw-panel a.l3{padding-left:26px;font-size:13px;opacity:.9}
+#navw-panel a.l2{padding-left:16px}
+@media print{#navw-btn,#navw-top,#navw-panel{display:none!important}}
+</style>
+<button id="navw-btn" type="button" aria-label="目录 / Table of contents" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="navw-panel" aria-label="目录" hidden></nav>
+<button id="navw-top" type="button" aria-label="回到顶部 / Back to top"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+<script>
+(function(){
+  var btn=document.getElementById('navw-btn'),panel=document.getElementById('navw-panel'),top=document.getElementById('navw-top');
+  var hs=[].slice.call(document.querySelectorAll('h1,h2,h3')).filter(function(h){return !h.closest('#navw-panel')&&h.textContent.trim()});
+  hs.forEach(function(h,i){
+    if(!h.id){h.id='sec-'+(i+1)}
+    var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();
+    a.className='l'+h.tagName.charAt(1);a.dataset.t=h.id;panel.appendChild(a);
+  });
+  function setOpen(o){panel.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o)panel.hidden=false}
+  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(!panel.classList.contains('open'))});
+  panel.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false)});
+  document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn)setOpen(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var links=[].slice.call(panel.querySelectorAll('a'));
+  function onScroll(){
+    top.classList.toggle('show',window.scrollY>400);
+    var cur=null;for(var i=0;i<hs.length;i++){if(hs[i].getBoundingClientRect().top<=120)cur=hs[i].id;else break}
+    links.forEach(function(a){a.classList.toggle('active',a.dataset.t===cur)});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  if(hs.length<2){btn.style.display='none'}
+})();
+</script>
+<!-- NAV-WIDGET:END -->
 </body>
 </html>
