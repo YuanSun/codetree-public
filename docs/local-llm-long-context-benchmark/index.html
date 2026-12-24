@@ -83,6 +83,7 @@
         <nav class="hidden sm:flex items-center gap-4 text-muted">
           <a href="#numbers" class="hover:underline underline-offset-4">Numbers</a>
           <a href="#models" class="hover:underline underline-offset-4">4-Model Run</a>
+          <a href="#story" class="hover:underline underline-offset-4">Story Run</a>
           <a href="#logs" class="hover:underline underline-offset-4">Logs</a>
           <a href="#notes" class="hover:underline underline-offset-4">Notes</a>
         </nav>
@@ -102,7 +103,7 @@
         M5 Pro (48GB) vs M1 Max Mac Studio (24-core, 32GB): oMLX long-context notes
       </h1>
       <p class="text-sm font-mono text-muted border-b border-rule pb-5">
-        Tested Dec 24, 2026 · oMLX Anthropic Messages API · 45K–58K token real conversations
+        Tested Dec 24, 2026 · oMLX Anthropic Messages API · 45K–58K token real conversations, plus a story run up to 105K
       </p>
 
       <div class="space-y-4 text-[15px] leading-relaxed">
@@ -349,12 +350,268 @@
       </div>
     </section>
 
+    <!-- Long story generation -->
+    <section id="story" class="border-t border-rule pt-8 space-y-6 scroll-mt-16">
+      <div>
+        <h2 class="font-serif text-xl font-semibold">Long story generation on the M5 Pro (54K to 105K tokens)</h2>
+        <p class="text-sm text-muted mt-0.5">Same model as above, <code class="font-mono text-[13px]">Qwen3.8-27B-oQ4e-mtp</code>, writing a long story over nine requests in about 27 minutes. 8-bit KV cache compression was on.</p>
+      </div>
+
+      <p class="text-[15px] leading-relaxed">
+        The model wrote <strong>28,871 tokens</strong>, including one uninterrupted <strong>14,287-token</strong> reply that took 11 minutes at 22.0 tok/s. Doubling the context from 54K to 105K tokens did not steadily slow decoding, which stayed between <strong>18.4 and 31.1 tok/s</strong>.
+      </p>
+
+      <div class="surface-subtle border border-rule rounded p-5 space-y-3 text-xs font-mono">
+        <p class="font-sans font-semibold">Decode speed by request (tok/s), higher is better</p>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#1 <span class="text-muted">54K context · 2.71 tok/cycle</span></span>
+            <span class="whitespace-nowrap">22.5 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 72.3%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#2 <span class="text-muted">65K context · 3.33 tok/cycle</span></span>
+            <span class="whitespace-nowrap">28.7 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 92.3%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#3 <span class="text-muted">68K context · 2.57 tok/cycle</span></span>
+            <span class="whitespace-nowrap">22.0 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 70.7%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#4 <span class="text-muted">96K context · 3.81 tok/cycle</span></span>
+            <span class="whitespace-nowrap">30.1 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 96.8%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#5 <span class="text-muted">100K context · 3.03 tok/cycle</span></span>
+            <span class="whitespace-nowrap">24.3 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 78.1%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#6 <span class="text-muted">104K context · 3.96 tok/cycle</span></span>
+            <span class="whitespace-nowrap">31.1 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 100.0%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#7 <span class="text-muted">104K context · 3.43 tok/cycle</span></span>
+            <span class="whitespace-nowrap">27.1 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 87.1%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#8 <span class="text-muted">105K context · 3.45 tok/cycle</span></span>
+            <span class="whitespace-nowrap">26.6 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 85.5%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between gap-3">
+            <span>#9 <span class="text-muted">105K context · 2.35 tok/cycle</span></span>
+            <span class="whitespace-nowrap">18.4 tok/s</span>
+          </div>
+          <div class="h-2.5 w-full border border-rule rounded-sm overflow-hidden" style="background-color: var(--bg);">
+            <div class="h-full" style="width: 59.2%; background-color: var(--m5);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-xs border-collapse text-left whitespace-nowrap">
+          <thead>
+            <tr class="border-b-2 border-rule font-mono text-muted">
+              <th class="py-2 pr-4 font-medium">Request</th>
+              <th class="py-2 pr-4 font-medium">Prompt tokens</th>
+              <th class="py-2 pr-4 font-medium">From cache</th>
+              <th class="py-2 pr-4 font-medium">Prefilled</th>
+              <th class="py-2 pr-4 font-medium">Prefill time</th>
+              <th class="py-2 pr-4 font-medium">Output tokens</th>
+              <th class="py-2 pr-4 font-medium">Decode</th>
+              <th class="py-2 pr-4 font-medium">MTP accept</th>
+              <th class="py-2 pr-4 font-medium">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y border-rule font-mono">
+            <tr>
+              <td class="py-2.5 pr-4">#1</td>
+              <td class="py-2.5 pr-4">54,012</td>
+              <td class="py-2.5 pr-4">—</td>
+              <td class="py-2.5 pr-4">54,012</td>
+              <td class="py-2.5 pr-4">165.8 s</td>
+              <td class="py-2.5 pr-4">4,303</td>
+              <td class="py-2.5 pr-4">22.5 tok/s</td>
+              <td class="py-2.5 pr-4">74.3%</td>
+              <td class="py-2.5 pr-4">360.5 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#2</td>
+              <td class="py-2.5 pr-4">65,472</td>
+              <td class="py-2.5 pr-4">47,104</td>
+              <td class="py-2.5 pr-4">18,368</td>
+              <td class="py-2.5 pr-4">68.2 s</td>
+              <td class="py-2.5 pr-4">799</td>
+              <td class="py-2.5 pr-4">28.7 tok/s</td>
+              <td class="py-2.5 pr-4">81.7%</td>
+              <td class="py-2.5 pr-4">96.3 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#3</td>
+              <td class="py-2.5 pr-4">67,765</td>
+              <td class="py-2.5 pr-4">65,536</td>
+              <td class="py-2.5 pr-4">2,229</td>
+              <td class="py-2.5 pr-4">9.4 s</td>
+              <td class="py-2.5 pr-4 font-semibold">14,287</td>
+              <td class="py-2.5 pr-4">22.0 tok/s</td>
+              <td class="py-2.5 pr-4">69.2%</td>
+              <td class="py-2.5 pr-4">659.5 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#4</td>
+              <td class="py-2.5 pr-4">95,889</td>
+              <td class="py-2.5 pr-4">79,872</td>
+              <td class="py-2.5 pr-4">16,017</td>
+              <td class="py-2.5 pr-4">74.1 s</td>
+              <td class="py-2.5 pr-4">3,405</td>
+              <td class="py-2.5 pr-4">30.1 tok/s</td>
+              <td class="py-2.5 pr-4">77.3%</td>
+              <td class="py-2.5 pr-4">187.9 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#5</td>
+              <td class="py-2.5 pr-4">99,542</td>
+              <td class="py-2.5 pr-4">94,208</td>
+              <td class="py-2.5 pr-4">5,334</td>
+              <td class="py-2.5 pr-4">28.4 s</td>
+              <td class="py-2.5 pr-4">4,242</td>
+              <td class="py-2.5 pr-4">24.3 tok/s</td>
+              <td class="py-2.5 pr-4">73.1%</td>
+              <td class="py-2.5 pr-4">204.0 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#6</td>
+              <td class="py-2.5 pr-4">104,023</td>
+              <td class="py-2.5 pr-4">100,352</td>
+              <td class="py-2.5 pr-4">3,671</td>
+              <td class="py-2.5 pr-4">20.6 s</td>
+              <td class="py-2.5 pr-4">189</td>
+              <td class="py-2.5 pr-4">31.1 tok/s</td>
+              <td class="py-2.5 pr-4">92.5%</td>
+              <td class="py-2.5 pr-4">27.3 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#7</td>
+              <td class="py-2.5 pr-4">104,399</td>
+              <td class="py-2.5 pr-4">104,018</td>
+              <td class="py-2.5 pr-4">381</td>
+              <td class="py-2.5 pr-4">2.5 s</td>
+              <td class="py-2.5 pr-4">620</td>
+              <td class="py-2.5 pr-4">27.1 tok/s</td>
+              <td class="py-2.5 pr-4">80.1%</td>
+              <td class="py-2.5 pr-4">26.0 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#8</td>
+              <td class="py-2.5 pr-4">105,104</td>
+              <td class="py-2.5 pr-4">104,448</td>
+              <td class="py-2.5 pr-4">656</td>
+              <td class="py-2.5 pr-4">4.2 s</td>
+              <td class="py-2.5 pr-4">192</td>
+              <td class="py-2.5 pr-4">26.6 tok/s</td>
+              <td class="py-2.5 pr-4">83.3%</td>
+              <td class="py-2.5 pr-4">12.0 s</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4">#9</td>
+              <td class="py-2.5 pr-4">105,370</td>
+              <td class="py-2.5 pr-4">105,099</td>
+              <td class="py-2.5 pr-4">271</td>
+              <td class="py-2.5 pr-4">2.1 s</td>
+              <td class="py-2.5 pr-4">834</td>
+              <td class="py-2.5 pr-4">18.4 tok/s</td>
+              <td class="py-2.5 pr-4">63.3%</td>
+              <td class="py-2.5 pr-4">48.2 s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-muted">
+        Prefill time runs from the capacity reservation to the start of MTP decoding. A separate 294-token request (219 tokens out, 9.7 tok/s) is left out because it ran while request #1 was prefilling, which may also have slowed #1 slightly.
+      </p>
+
+      <ul class="space-y-4 text-[15px] leading-relaxed list-disc pl-5 marker:text-slate-400">
+        <li>
+          <strong>Speed followed draft acceptance, not context length:</strong>
+          the fastest request (#6, 31.1 tok/s) averaged 3.96 tokens per MTP cycle, and the slowest (#9, 18.4 tok/s) averaged 2.35. Both had about 105K tokens of context. Across all nine requests, 71.9% of drafted tokens were accepted.
+        </li>
+        <li>
+          <strong>The cache helps only up to where the prompt changes:</strong>
+          the cold 54K prefill took 166 s. Requests #7 to #9 reused almost everything and started decoding in 2 to 4 s. Requests #2 and #4 had to re-prefill 16K to 18K tokens, which took 68 to 74 s.
+        </li>
+        <li>
+          <strong>Cache restore was slower than in the gpt-oss-20b run:</strong>
+          rebuilding 47K to 105K cached tokens took 27 to 514 ms, not single-digit milliseconds. oMLX reported SSD prefetch at 10.3 to 17.2 GB/s. Next to prefill, both are still negligible.
+        </li>
+        <li>
+          <strong>Other apps limited the memory available:</strong>
+          oMLX could use only 27 to 28.5 GB of its 44.16 GB cap, so it cut prefill chunk sizes on five of the nine requests. Closing other apps first should help prefill.
+        </li>
+      </ul>
+    </section>
+
     <!-- Collapsible Raw Logs -->
     <section id="logs" class="border-t border-rule pt-8 space-y-4 scroll-mt-16">
       <h2 class="font-serif text-xl font-semibold">Raw oMLX log excerpts</h2>
       <p class="text-sm text-muted">Expand to see lines pulled from the server logs. The M5 Pro cache reconstruct time (~7.4–8.0 ms) is not shown in these excerpts.</p>
 
       <div class="space-y-2.5">
+        <details class="border border-rule rounded overflow-hidden">
+          <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
+            <span>Qwen3.8-27B-oQ4e-mtp — long story run (request #3, 14,287 tokens, and prefill throttling)</span>
+            <span class="text-muted">+</span>
+          </summary>
+          <pre class="log-box p-4 font-mono text-[11px] sm:text-xs overflow-x-auto custom-scroll leading-relaxed"># Request #3: cache restore, then 14,287 tokens
+2026-12-24 17:26:08,953 - SSD prefetch done: 32/32 blocks, 2.15 GB in 0.2s (10780 MB/s)
+2026-12-24 17:26:09,073 - Prefix cache restore: source=paged cached=65536 suffix=2229 blocks=32 lookup=2.445ms reconstruct=117.576ms promote=True
+2026-12-24 17:26:09,203 - Reserved prefill capacity for 67765 tokens across 16 caches (+0.08GB)
+2026-12-24 17:26:18,579 - MTP path activated for uid=3 (model has mtp_forward, batch=1, primed=2229)
+2026-12-24 17:37:08,074 - MTP[3] finish=stop tokens=14288 cycles=5565 tok/cycle=2.57 accept=8437/12190 (69.2%)
+2026-12-24 17:37:08,108 - Anthropic message: model=Qwen3.8-27B-oQ4e-mtp, 14287 tokens in 659.49s (22.0 tok/s)
+
+# Request #5: slowest cache rebuild and tightest prefill throttling
+2026-12-24 17:40:17,919 - Prefix cache restore: source=paged cached=94208 suffix=5334 blocks=46 lookup=3.462ms reconstruct=514.295ms promote=True
+2026-12-24 17:40:29,324 - Prefill throttled: chunk 2048 -&gt; 352 (usage 20.93GB vs sizing target 25.59GB, dynamic ceiling 27.82GB, per_token=13583.1KB, floor=32)</pre>
+        </details>
+
         <details class="border border-rule rounded overflow-hidden">
           <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
             <span>Qwen3.8-27B-oQ4e-mtp — MTP telemetry (85.0% accept rate, 4.08 tok/cycle)</span>
@@ -495,5 +752,55 @@
       });
     });
   </script>
+<!-- NAV-WIDGET:START (floating hamburger TOC top-left + back-to-top bottom-right) -->
+<style>
+:root{--nav-bg:var(--bg);--nav-fg:var(--fg);--nav-line:var(--border);--nav-acc:var(--m5);--nav-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media(max-width:900px){header>div{padding-left:64px!important}}
+html{scroll-behavior:smooth}
+#navw-btn,#navw-top{position:fixed;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid var(--nav-line);background:var(--nav-bg);color:var(--nav-fg);box-shadow:var(--nav-shadow);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit}
+#navw-btn{top:2px;left:10px}
+h1,h2{scroll-margin-top:64px}
+#navw-top{bottom:16px;right:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+#navw-top.show{opacity:1;pointer-events:auto}
+#navw-btn svg,#navw-top svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#navw-panel{position:fixed;z-index:9998;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--nav-bg);color:var(--nav-fg);border-right:1px solid var(--nav-line);box-shadow:var(--nav-shadow);padding:68px 8px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+#navw-panel.open{transform:none}
+#navw-panel a{display:block;padding:6px 10px;border-radius:6px;color:inherit;text-decoration:none;word-break:normal}
+#navw-panel a:hover{background:rgba(127,127,127,.15)}
+#navw-panel a.active{color:var(--nav-acc);font-weight:600;background:rgba(127,127,127,.12)}
+#navw-panel a.l1{font-weight:600}
+#navw-panel a.l3{padding-left:26px;font-size:13px;opacity:.9}
+#navw-panel a.l2{padding-left:16px}
+@media print{#navw-btn,#navw-top,#navw-panel{display:none!important}}
+</style>
+<button id="navw-btn" type="button" aria-label="目录 / Table of contents" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="navw-panel" aria-label="目录" hidden></nav>
+<button id="navw-top" type="button" aria-label="回到顶部 / Back to top"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+<script>
+(function(){
+  var btn=document.getElementById('navw-btn'),panel=document.getElementById('navw-panel'),top=document.getElementById('navw-top');
+  var hs=[].slice.call(document.querySelectorAll('h1,h2,h3')).filter(function(h){return !h.closest('#navw-panel')&&h.textContent.trim()});
+  hs.forEach(function(h,i){
+    if(!h.id){h.id='sec-'+(i+1)}
+    var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.trim();
+    a.className='l'+h.tagName.charAt(1);a.dataset.t=h.id;panel.appendChild(a);
+  });
+  function setOpen(o){panel.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o)panel.hidden=false}
+  btn.addEventListener('click',function(e){e.stopPropagation();setOpen(!panel.classList.contains('open'))});
+  panel.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false)});
+  document.addEventListener('click',function(e){if(!panel.contains(e.target)&&e.target!==btn)setOpen(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var links=[].slice.call(panel.querySelectorAll('a'));
+  function onScroll(){
+    top.classList.toggle('show',window.scrollY>400);
+    var cur=null;for(var i=0;i<hs.length;i++){if(hs[i].getBoundingClientRect().top<=120)cur=hs[i].id;else break}
+    links.forEach(function(a){a.classList.toggle('active',a.dataset.t===cur)});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  if(hs.length<2){btn.style.display='none'}
+})();
+</script>
+<!-- NAV-WIDGET:END -->
 </body>
 </html>
