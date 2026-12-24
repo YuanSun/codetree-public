@@ -12,6 +12,7 @@ Each folder has its own README with how to run it, design trade-offs, what is an
 
 ## Published pages
 
-[`docs`](docs) is served by GitHub Pages:
+The `pages` workflow publishes [`docs`](docs) and the [`piano-study-tools`](piano-study-tools) pages to [GitHub Pages](https://yuansun.github.io/codetree-public/):
 
+- [Legato thirds fingering chart](https://yuansun.github.io/codetree-public/piano-study-tools/legato-thirds/)
 - [M5 Pro vs M1 Max: oMLX long-context notes](https://yuansun.github.io/codetree-public/local-llm-long-context-benchmark/)
