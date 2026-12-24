@@ -110,7 +110,7 @@
           I picked up a refurbished 14-inch M5 Pro (48GB / 1TB) to replace some of the local LLM workload currently sitting on my M1 Max Mac Studio (24-core GPU, 32GB). Rather than running synthetic 512-token benchmarks, I logged real multi-turn sessions in <strong>oMLX</strong> between <strong>45K and 58K tokens</strong> with Paged SSD Prefix Caching and Boundary Cache Snapshots enabled.
         </p>
         <p>
-          <strong>The short version:</strong> despite the M1 Max having higher nominal memory bandwidth (~400 GB/s vs ~307 GB/s on the M5 Pro), the M5 Pro beat it handily on <code class="font-mono text-[13px] surface-subtle px-1 py-0.5 rounded">gpt-oss-20b-MXFP4-Q8</code> — decoding at <strong>49.8 tok/s</strong> (vs 26.7–28.8 tok/s), cutting cold prefill from <strong>~121s to ~22s</strong> (~5.5× faster), and reconstructing prefix caches in single-digit milliseconds instead of nearly a full second.
+          <strong>The short version:</strong> despite the M1 Max having higher nominal memory bandwidth (~400 GB/s vs ~307 GB/s on the M5 Pro), the M5 Pro beat it handily on <code class="font-mono text-[13px] surface-subtle px-1 py-0.5 rounded">gpt-oss-20b-MXFP4-Q8</code> — decoding at <strong>49.8 tok/s</strong> (vs 26.7–28.8 tok/s), cutting cold prefill from <strong>~121s to ~22s</strong> (~5.0× faster per token), and reconstructing prefix caches in single-digit milliseconds instead of nearly a full second.
         </p>
       </div>
     </article>
@@ -215,7 +215,7 @@
               <td class="py-2.5 pr-4 font-sans font-medium">Cold prefill</td>
               <td class="py-2.5 pr-4 font-semibold" style="color: var(--m5);">~22 s <span class="text-muted font-normal">(45,067 tok)</span></td>
               <td class="py-2.5 pr-4 text-muted">~121 s <span class="font-normal">(49,272 tok)</span></td>
-              <td class="py-2.5">~5.5× faster</td>
+              <td class="py-2.5">~5.0× faster per token</td>
             </tr>
             <tr>
               <td class="py-2.5 pr-4 font-sans font-medium">Cache reconstruct</td>
@@ -234,7 +234,7 @@
       </div>
 
       <p class="text-sm text-muted leading-relaxed border-l-2 pl-4" style="border-color: var(--m1);">
-        <strong class="text-current">Note on the 5.5× prefill gap:</strong> Cold prefill is compute-bound. My Mac Studio has the <strong>24-core GPU</strong> M1 Max (25% less compute than the 32-core variant), which compounds the generational gap against the M5 Pro's 20-core GPU and its newer matrix/MXFP4 execution path.
+        <strong class="text-current">Note on the ~5.0× prefill gap:</strong> The two prompts differ in length, so this compares throughput: ~2,030 tok/s (45,067 tokens in 22.2 s) vs ~408 tok/s (49,272 tokens in 120.7 s). Cold prefill is compute-bound. My Mac Studio has the <strong>24-core GPU</strong> M1 Max (25% less compute than the 32-core variant), which compounds the generational gap against the M5 Pro's 20-core GPU and its newer matrix/MXFP4 execution path.
       </p>
     </section>
 
@@ -352,7 +352,7 @@
     <!-- Collapsible Raw Logs -->
     <section id="logs" class="border-t border-rule pt-8 space-y-4 scroll-mt-16">
       <h2 class="font-serif text-xl font-semibold">Raw oMLX log excerpts</h2>
-      <p class="text-sm text-muted">Expand to verify the exact lines pulled from the server logs.</p>
+      <p class="text-sm text-muted">Expand to see lines pulled from the server logs. The M5 Pro cache reconstruct time (~7.4–8.0 ms) is not shown in these excerpts.</p>
 
       <div class="space-y-2.5">
         <details class="border border-rule rounded overflow-hidden">
@@ -368,7 +368,7 @@
 
         <details class="border border-rule rounded overflow-hidden">
           <summary class="px-4 py-2.5 surface-subtle font-mono text-xs flex justify-between items-center cursor-pointer">
-            <span>DeepSeek-V4-Pro-9B — SSD prefetch (16,458 MB/s, 0.1s restore)</span>
+            <span>DeepSeek-V4-Pro-9B — SSD prefetch (oMLX-reported 16,458 MB/s, 0.1s restore)</span>
             <span class="text-muted">+</span>
           </summary>
           <pre class="log-box p-4 font-mono text-[11px] sm:text-xs overflow-x-auto custom-scroll leading-relaxed">2026-12-24 11:10:00,663 - Anthropic message: model=DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-OptiQ-4bit, 215 tokens in 61.18s (29.4 tok/s)
@@ -409,7 +409,7 @@
         </li>
         <li>
           <strong>SSD prefix caching changes how long context feels:</strong>
-          Pulling 1.44–1.65 GB back from the M5 Pro's internal SSD at <strong>14.4–16.5 GB/s</strong> restores 54K+ tokens in <strong>0.1 seconds</strong>. As long as you stay in the same thread, you completely avoid the 2+ minute cold prefill on dense 27B–30B models.
+          oMLX reported prefetching 1.44–1.65 GB of cached prefix at <strong>14.4–16.5 GB/s</strong>, restoring 54K+ tokens in <strong>0.1 seconds</strong>. Some of that may have come from macOS's in-memory file cache, so don't read it as raw SSD speed. As long as you stay in the same thread, you completely avoid the 2+ minute cold prefill on dense 27B–30B models.
         </li>
         <li>
           <strong>Power caveat — don't use a 35W charger:</strong>
@@ -454,7 +454,7 @@
       },
       prefill: {
         title: 'Cold prefill time (s) — lower is better',
-        delta: 'M5 Pro: ~5.5× faster',
+        delta: 'M5 Pro: ~5.0× faster per token',
         m5Val: '~22 s (45,067 tok)',
         m5Width: '18.2%',
         m1Val: '~121 s (49,272 tok)',
@@ -468,7 +468,7 @@
         m5Width: '1.5%',
         m1Val: '985.3 ms',
         m1Width: '100%',
-        note: 'M5 Pro reconstructs paged prefix caches in single-digit milliseconds vs nearly 1 second on M1 Max.'
+        note: 'M5 Pro reconstructs paged prefix caches in single-digit milliseconds vs nearly 1 second on M1 Max. The M5 Pro log line is not shown in the excerpts below.'
       }
     };
 
