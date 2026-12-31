@@ -117,7 +117,7 @@
       text-underline-offset: 4px;
     }
 
-    @media (min-width: 720px) {
+    @media (min-width: 1021px) {
       .nav-links {
         display: flex;
       }
@@ -511,12 +511,13 @@
   <!-- Minimal Sticky Navigation -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="topbar-brand">bench / omlx · 2026-12-24</div>
+      <div class="topbar-brand">bench / omlx · 2026-12-30</div>
       <div class="topbar-right">
         <nav class="nav-links" aria-label="Section navigation">
           <a href="#head-to-head">Head-to-Head</a>
           <a href="#models">4-Model Run</a>
           <a href="#stress-106k">106K Stress</a>
+          <a href="#qwen4-35b">Qwen4-35B</a>
           <a href="#cloud-baseline">Cloud Baseline</a>
           <a href="#logs">Logs</a>
           <a href="#notes">Notes</a>
@@ -532,17 +533,17 @@
     <header>
       <h1>oMLX Local LLM Benchmarks: Apple M5 Pro (48GB) vs. M1 Max Mac Studio (32GB)</h1>
       <p class="subtitle">
-        Real-world long-context inference (45K–106K tokens), SSD prefix cache telemetry, Affine8 KV compression, and a cloud rewrite baseline.
+        Real-world long-context inference (45K–126K tokens), SSD prefix cache telemetry, Affine8 KV compression, and a cloud rewrite baseline.
       </p>
       <p class="meta-line">
-        Recorded December 24, 2026 · Source: raw oMLX server logs · Anthropic Messages API
+        Recorded December 24 and 30, 2026 · Source: raw oMLX server logs · Anthropic Messages API
       </p>
 
       <div class="metrics-strip" aria-label="Key benchmark metrics">
         <div>
           <div class="metric-label">Peak Decode (MoE)</div>
-          <div class="metric-value accent">49.8 tok/s</div>
-          <div class="metric-sub">gpt-oss-20b-MXFP4-Q8</div>
+          <div class="metric-value accent">82.1 tok/s</div>
+          <div class="metric-sub">Qwen4-35B-A3B-oQ4h-mtp</div>
         </div>
         <div>
           <div class="metric-label">Prefill Speedup</div>
@@ -556,8 +557,8 @@
         </div>
         <div>
           <div class="metric-label">Max Context Tested</div>
-          <div class="metric-value">106,204</div>
-          <div class="metric-sub">Qwen3.8-27B · Affine8 8-bit KV</div>
+          <div class="metric-value">125,908</div>
+          <div class="metric-sub">Qwen4-35B-A3B · Affine8 8-bit KV</div>
         </div>
       </div>
     </header>
@@ -873,7 +874,291 @@
       </ul>
     </section>
 
-    <!-- 6. Cloud Baseline Comparison -->
+    <!-- 6. New Model: Qwen4-35B-A3B (61K -> 126K) -->
+    <section id="qwen4-35b">
+      <h2>New Model: Qwen4-35B-A3B-oQ4h-mtp (61K → 126K Tokens)</h2>
+      <p style="font-size: 14px;">
+        On December 30 I ran a 15-turn session on this MoE model with the same Affine8 and MTP features as the Qwen3.8-27B stress test. It decoded about <strong>3.1× faster</strong> than the 27B, and reached <strong>125,908 total tokens</strong>, the largest context on this page. Every turn was also faster than the 49.8 tok/s recorded for <code>gpt-oss-20b-MXFP4-Q8</code>.
+      </p>
+
+      <div class="chart-box">
+        <div class="chart-meta">
+          <span class="chart-title">Average Decode Speed (tok/s) — higher is better</span>
+          <span class="chart-delta">~3.1× faster</span>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-labels">
+            <span>Qwen4-35B-A3B-oQ4h-mtp (MoE)</span>
+            <span class="accent-text">72.6 tok/s [61.6–82.1]</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill m5" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-labels muted">
+            <span>Qwen3.8-27B-oQ4e-mtp (Dense)</span>
+            <span>23.3 tok/s [18.4–31.1]</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill m1" style="width: 32.1%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-meta">
+          <span class="chart-title">Cold Prefill Speed (tok/s) — higher is better</span>
+          <span class="chart-delta">~4.6× faster</span>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-labels">
+            <span>Qwen4-35B-A3B-oQ4h-mtp (MoE)</span>
+            <span class="accent-text">1,499 tok/s (61,168 tokens in 40.8s)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill m5" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-labels muted">
+            <span>Qwen3.8-27B-oQ4e-mtp (Dense)</span>
+            <span>326 tok/s (54,012 tokens in 165.8s)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill m1" style="width: 21.7%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted" style="font-size: 12.5px; margin-top: 12px;">
+        Averages are weighted by output tokens; the 27B average leaves out its warm-up turn. The two sessions used different prompts, so treat the ratios as approximate.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr>
+              <th style="width: 170px;">Weights</th>
+              <td class="mono">21.29 GB loaded (est 21.91), vs 16.57 GB for Qwen3.8-27B</td>
+            </tr>
+            <tr>
+              <th>KV cache</th>
+              <td class="mono">affine8 (8-bit), applied to 9 of the 10 KV cache layers (40 cache layers in total)</td>
+            </tr>
+            <tr>
+              <th>MTP</th>
+              <td class="mono">Enabled, 78.1% of drafts accepted across the session</td>
+            </tr>
+            <tr>
+              <th>Peak context</th>
+              <td class="mono">125,908 tokens (123,946 prompt + 1,962 output, uid=13)</td>
+            </tr>
+            <tr>
+              <th>Total output</th>
+              <td class="mono">48,882 tokens over 15 turns</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Turn</th>
+              <th>Context (Cached)</th>
+              <th>Prefill</th>
+              <th>Output</th>
+              <th>Wall Time</th>
+              <th>Decode</th>
+              <th>MTP Accept (tok/cyc)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody class="mono">
+            <tr>
+              <td class="nowrap"><strong>uid=0</strong></td>
+              <td class="nowrap">61,168</td>
+              <td class="nowrap">40.8s</td>
+              <td class="nowrap">1,730</td>
+              <td class="nowrap muted">70.61s</td>
+              <td class="nowrap">61.6 tok/s</td>
+              <td class="nowrap">81.9% (2.83)</td>
+              <td class="muted">Cold 61K prefill, first turn after model load</td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=1</strong></td>
+              <td class="nowrap">66,166 <span class="muted">(61,440)</span></td>
+              <td class="nowrap">4.0s</td>
+              <td class="nowrap">2,350</td>
+              <td class="nowrap muted">37.46s</td>
+              <td class="nowrap">71.5 tok/s</td>
+              <td class="nowrap">77.1% (2.25)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=2</strong></td>
+              <td class="nowrap">70,304 <span class="muted">(53,248)</span></td>
+              <td class="nowrap">11.0s</td>
+              <td class="nowrap">5,496</td>
+              <td class="nowrap muted">93.46s</td>
+              <td class="nowrap">66.6 tok/s</td>
+              <td class="nowrap">78.2% (2.35)</td>
+              <td class="muted">Prompt changed at token 54,275</td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="nowrap"><strong>uid=3</strong></td>
+              <td class="nowrap">75,867 <span class="muted">(73,728)</span></td>
+              <td class="nowrap">3.4s</td>
+              <td class="nowrap">8,097</td>
+              <td class="nowrap muted">114.43s</td>
+              <td class="nowrap">73.2 tok/s</td>
+              <td class="nowrap">77.4% (2.47)</td>
+              <td>Longest output</td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=4</strong></td>
+              <td class="nowrap">83,999 <span class="muted">(81,920)</span></td>
+              <td class="nowrap">3.7s</td>
+              <td class="nowrap">5,094</td>
+              <td class="nowrap muted">75.34s</td>
+              <td class="nowrap">71.5 tok/s</td>
+              <td class="nowrap">76.7% (2.30)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=5</strong></td>
+              <td class="nowrap">89,208 <span class="muted">(88,064)</span></td>
+              <td class="nowrap">1.2s</td>
+              <td class="nowrap">716</td>
+              <td class="nowrap muted">11.53s</td>
+              <td class="nowrap">73.1 tok/s</td>
+              <td class="nowrap">75.0% (2.22)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=6</strong></td>
+              <td class="nowrap">89,969 <span class="muted">(89,204)</span></td>
+              <td class="nowrap">0.9s</td>
+              <td class="nowrap">7,934</td>
+              <td class="nowrap muted">109.21s</td>
+              <td class="nowrap">73.4 tok/s</td>
+              <td class="nowrap">76.0% (2.51)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=7</strong></td>
+              <td class="nowrap">98,295 <span class="muted">(96,256)</span></td>
+              <td class="nowrap">1.8s</td>
+              <td class="nowrap">3,052</td>
+              <td class="nowrap muted">40.75s</td>
+              <td class="nowrap">79.1 tok/s</td>
+              <td class="nowrap">81.7% (2.97)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="nowrap"><strong>uid=8</strong></td>
+              <td class="nowrap">101,593 <span class="muted">(100,352)</span></td>
+              <td class="nowrap">2.1s</td>
+              <td class="nowrap">1,509</td>
+              <td class="nowrap muted">20.80s</td>
+              <td class="nowrap accent-text">82.1 tok/s (peak)</td>
+              <td class="nowrap accent-text">88.6% (3.23)</td>
+              <td>Peak decode &amp; MTP acceptance</td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=9</strong></td>
+              <td class="nowrap">103,489 <span class="muted">(102,400)</span></td>
+              <td class="nowrap">0.9s</td>
+              <td class="nowrap">2,041</td>
+              <td class="nowrap muted">27.94s</td>
+              <td class="nowrap">76.3 tok/s</td>
+              <td class="nowrap">80.7% (2.57)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=10</strong></td>
+              <td class="nowrap">107,581 <span class="muted">(104,448)</span></td>
+              <td class="nowrap">2.5s</td>
+              <td class="nowrap">5,196</td>
+              <td class="nowrap muted">73.06s</td>
+              <td class="nowrap">73.9 tok/s</td>
+              <td class="nowrap">77.6% (2.46)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=11</strong></td>
+              <td class="nowrap">112,903 <span class="muted">(110,592)</span></td>
+              <td class="nowrap">2.2s</td>
+              <td class="nowrap">1,929</td>
+              <td class="nowrap muted">28.19s</td>
+              <td class="nowrap">75.6 tok/s</td>
+              <td class="nowrap">78.5% (2.26)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=12</strong></td>
+              <td class="nowrap">115,414 <span class="muted">(114,688)</span></td>
+              <td class="nowrap">1.0s</td>
+              <td class="nowrap">1,537</td>
+              <td class="nowrap muted">21.03s</td>
+              <td class="nowrap">78.5 tok/s</td>
+              <td class="nowrap">80.4% (2.50)</td>
+              <td class="muted"></td>
+            </tr>
+            <tr class="highlight-row">
+              <td class="nowrap"><strong>uid=13</strong></td>
+              <td class="nowrap">123,946 <span class="muted">(116,736)</span></td>
+              <td class="nowrap">4.9s</td>
+              <td class="nowrap">1,962</td>
+              <td class="nowrap muted">32.90s</td>
+              <td class="nowrap">70.8 tok/s</td>
+              <td class="nowrap">75.4% (2.12)</td>
+              <td><strong>Peak context: 125,908</strong> with output</td>
+            </tr>
+            <tr>
+              <td class="nowrap"><strong>uid=14</strong></td>
+              <td class="nowrap">69,455 <span class="muted">(54,251)</span></td>
+              <td class="nowrap">9.2s</td>
+              <td class="nowrap">239</td>
+              <td class="nowrap muted">12.45s</td>
+              <td class="nowrap">75.8 tok/s</td>
+              <td class="nowrap">85.2% (3.12)</td>
+              <td class="muted">Prompt changed at token 54,261</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted" style="font-size: 12.5px; margin-top: 12px;">
+        Prefill time runs from the QSA indexer reservation to the start of MTP decoding. The 27B table starts at the capacity reservation instead, but on uid=0 here that line was logged 7.5 s into the prefill. The uid=0 MTP figures cover its last 1,526 tokens.
+      </p>
+      <ul class="notes-list">
+        <li>
+          <strong>Decode speed held up as context grew:</strong>
+          uid=1 ran at 71.5 tok/s with a 66K prompt, and uid=13 at 70.8 tok/s with a 124K prompt.
+        </li>
+        <li>
+          <strong>Changing the prompt costs much less:</strong>
+          uid=2 and uid=14 re-prefilled 15K to 17K tokens in 9 to 11 s. The 27B needed 68 to 74 s for 16K to 18K. The other follow-up turns started decoding in 1 to 5 s.
+        </li>
+        <li>
+          <strong>MTP accounts for part of the speed:</strong>
+          On uid=0, oMLX paused MTP for 128 tokens and decoded at about 44 tok/s. After MTP resumed, the rest of the turn ran at about 71 tok/s. This is one short sample.
+        </li>
+        <li>
+          <strong>No memory recovery needed:</strong>
+          The log has no memory-pressure or prefill-throttle lines, unlike the 27B run. oMLX did suspect that some weight pages had been evicted from memory, but the slowest reload took 20.6 ms.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 7. Cloud Baseline Comparison -->
     <section id="cloud-baseline">
       <h2>Cloud Baseline Comparison: DeepSeek v4.1-flash vs. Local Qwen3.8-27B</h2>
       <p style="font-size: 14px;">
@@ -949,10 +1234,33 @@
       </p>
     </section>
 
-    <!-- 7. Collapsible Raw Log Excerpts -->
+    <!-- 8. Collapsible Raw Log Excerpts -->
     <section id="logs">
       <h2>Raw oMLX Log Excerpts</h2>
-      <p class="muted" style="font-size: 13.5px;">Representative log lines captured during the December 24, 2026 runs. The M5 Pro cache reconstruct time (~7.7 ms) and the cloud baseline time are not shown in these excerpts.</p>
+      <p class="muted" style="font-size: 13.5px;">Representative log lines captured during the December 24 and 30, 2026 runs. The M5 Pro cache reconstruct time (~7.7 ms) and the cloud baseline time are not shown in these excerpts.</p>
+
+      <details>
+        <summary>
+          <span>Qwen4-35B-A3B-oQ4h-mtp — cold 61K prefill, MTP pause, 82.1 tok/s peak, 125.9K context</span>
+          <span class="toggle-icon"></span>
+        </summary>
+        <pre class="log-block">2026-12-30 20:33:30,491 - omlx.engine_pool - INFO - [-] - Loaded model: Qwen4-35B-A3B-oQ4h-mtp (actual: 21.29GB, local estimate: 21.91GB, full model: 34.43GB, total: 21.91GB)
+2026-12-30 20:33:32,633 - omlx.scheduler - INFO - [-] - affine8: converted 9/40 cache layers to 8.0-bit, skipped last KVCache layer
+2026-12-30 20:33:32,637 - omlx.scheduler - INFO - [-] - Reserved QSA indexer capacity for 61168 tokens across 10 caches
+2026-12-30 20:34:13,433 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP path activated for uid=0 (model has mtp_forward, batch=1, primed=61168)
+2026-12-30 20:34:16,722 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] parked for 128 standard tokens before re-entry probe
+2026-12-30 20:34:19,615 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] re-entry probe started after 128 standard tokens
+2026-12-30 20:34:41,101 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] finish=stop tokens=1526 cycles=540 tok/cycle=2.83 accept=942/1150 (81.9%) depth[d1=435/519,d2=328/405,d3=179/226] d0=11 copy=42/70 in 10 emits[init=2,draft=984,bonus=327,verify=213] timing[backbone=18339.2ms mtp=2519.2ms sample=25.4ms cache=268.5ms]
+2026-12-30 20:34:41,119 - omlx.server - INFO - [-] - Anthropic message: model=Qwen4-35B-A3B-oQ4h-mtp, 1730 tokens in 70.61s (61.6 tok/s)
+2026-12-30 20:35:19,571 - omlx.scheduler - INFO - [-] - prefix cache: request b8f3f245-7352-40ff-8aa8-9fe6275fb9b3 re-prefills 17056 of 70304 tokens (reused 53248); closest stored sequence 90793ba4-a322-4dc0-ae45-df130e0943db shares the first 54275 of 61440 comparable tokens before diverging
+2026-12-30 20:44:33,168 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[8] finish=stop tokens=1510 cycles=467 tok/cycle=3.23 accept=880/993 (88.6%) depth[d1=359/394,d2=303/354,d3=218/245] d0=7 copy=160/462 in 66 emits[init=2,draft=1040,bonus=303,verify=165] timing[backbone=17015.4ms mtp=826.9ms sample=17.6ms cache=204.8ms]
+2026-12-30 20:44:33,178 - omlx.server - INFO - [-] - Anthropic message: model=Qwen4-35B-A3B-oQ4h-mtp, 1509 tokens in 20.80s (82.1 tok/s)
+2026-12-30 20:47:44,235 - omlx.scheduler - INFO - [-] - Reserved QSA indexer capacity for 123946 tokens across 10 caches
+2026-12-30 20:47:49,112 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP path activated for uid=13 (model has mtp_forward, batch=1, primed=7210)
+2026-12-30 20:48:16,773 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[13] finish=stop tokens=1963 cycles=927 tok/cycle=2.12 accept=954/1266 (75.4%) depth[d1=679/879,d2=250/348,d3=25/39] d0=19 copy=80/203 in 29 emits[init=2,draft=1034,bonus=591,verify=336] timing[backbone=25608.0ms mtp=1195.2ms sample=34.2ms cache=385.3ms]
+2026-12-30 20:48:16,786 - omlx.scheduler - INFO - [-] - Using boundary cache snapshot for ab48b5a1-3425-4fb4-9094-75bd9c211a92: storing 124928/125908 tokens (block aligned, 3 intermediate snapshots)
+2026-12-30 20:48:16,795 - omlx.server - INFO - [-] - Anthropic message: model=Qwen4-35B-A3B-oQ4h-mtp, 1962 tokens in 32.90s (70.8 tok/s)</pre>
+      </details>
 
       <details>
         <summary>
@@ -1041,7 +1349,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>Logged December 24, 2026 · Zero external dependencies</span>
+      <span>Logged December 24 and 30, 2026 · Zero external dependencies</span>
       <span>Apple M5 Pro (48GB) · M1 Max (24-core, 32GB) · oMLX · DeepSeek v4.1-flash</span>
     </div>
   </footer>
