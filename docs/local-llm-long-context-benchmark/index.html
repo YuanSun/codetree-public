@@ -515,7 +515,7 @@
       <div class="topbar-right">
         <nav class="nav-links" aria-label="Section navigation">
           <a href="#head-to-head">Head-to-Head</a>
-          <a href="#models">4-Model Run</a>
+          <a href="#models">5-Model Run</a>
           <a href="#stress-106k">106K Stress</a>
           <a href="#qwen4-35b">Qwen4-35B</a>
           <a href="#cloud-baseline">Cloud Baseline</a>
@@ -533,7 +533,7 @@
     <header>
       <h1>oMLX Local LLM Benchmarks: Apple M5 Pro (48GB) vs. M1 Max Mac Studio (32GB)</h1>
       <p class="subtitle">
-        Real-world long-context inference (45K–126K tokens), SSD prefix cache telemetry, Affine8 KV compression, and a cloud rewrite baseline.
+        Real-world long-context inference (45K–126K tokens), SSD N-gram Offload and prefix cache telemetry, Affine8 KV compression, and a cloud rewrite baseline.
       </p>
       <p class="meta-line">
         Recorded December 24 and 30, 2026 · Source: raw oMLX server logs · Anthropic Messages API
@@ -541,9 +541,9 @@
 
       <div class="metrics-strip" aria-label="Key benchmark metrics">
         <div>
-          <div class="metric-label">Peak Decode (MoE)</div>
+          <div class="metric-label">Peak Decode (MoE + MTP)</div>
           <div class="metric-value accent">82.1 tok/s</div>
-          <div class="metric-sub">Qwen4-35B-A3B-oQ4h-mtp</div>
+          <div class="metric-sub">Qwen4-35B-A3B-oQ4h-mtp · avg 72.6</div>
         </div>
         <div>
           <div class="metric-label">Prefill Speedup</div>
@@ -553,12 +553,12 @@
         <div>
           <div class="metric-label">SSD Prefetch Peak</div>
           <div class="metric-value">17.2 GB/s</div>
-          <div class="metric-sub">oMLX-reported · 3.46 GB in 0.2s</div>
+          <div class="metric-sub">oMLX-reported · Qwen3.8 (Qwen4: 11.9)</div>
         </div>
         <div>
           <div class="metric-label">Max Context Tested</div>
           <div class="metric-value">125,908</div>
-          <div class="metric-sub">Qwen4-35B-A3B · Affine8 8-bit KV</div>
+          <div class="metric-sub">Qwen4-35B-A3B · Affine8 + SSD Offload</div>
         </div>
       </div>
     </header>
@@ -579,7 +579,7 @@
             </tr>
             <tr>
               <th>Inference Engine</th>
-              <td class="mono">oMLX with Paged SSD Prefix Cache, Boundary Cache Snapshots, Anthropic Messages API</td>
+              <td class="mono">oMLX with Paged SSD Prefix Cache, Boundary Cache Snapshots, SSD N-gram Offload, Anthropic Messages API</td>
             </tr>
           </tbody>
         </table>
@@ -634,11 +634,11 @@
       </div>
     </section>
 
-    <!-- 4. Four-Model Comparison Table on M5 Pro (48GB) -->
+    <!-- 4. Five-Model Comparison Table on M5 Pro (48GB) -->
     <section id="models">
-      <h2>Four-Model Comparison on M5 Pro (48GB) · 45K–58K Tokens</h2>
+      <h2>Five-Model Comparison on M5 Pro (48GB) · 45K–126K Tokens</h2>
       <p class="muted" style="font-size: 13.5px;">
-        Real multi-turn long-context sessions comparing MoE vs. Dense (with and without Multi-Token Prediction).
+        Real multi-turn long-context sessions comparing MoE and Dense models, with and without Multi-Token Prediction (MTP). Qwen4 also uses SSD N-gram Offload.
       </p>
 
       <div class="table-wrap">
@@ -657,12 +657,22 @@
           </thead>
           <tbody class="mono">
             <tr class="highlight-row">
+              <td class="nowrap"><strong>Qwen4-35B-A3B-oQ4h-mtp</strong></td>
+              <td class="nowrap muted">MoE (3B active) + MTP / VLMBatchedEngine</td>
+              <td class="nowrap">21.29 GB (est 21.91, full 34.43)</td>
+              <td class="nowrap">61K–126K</td>
+              <td class="nowrap">~41s (61,168)</td>
+              <td class="nowrap accent-text">61.6–82.1 tok/s (avg 72.6)</td>
+              <td class="nowrap">+0.14–0.32 GB <span class="muted">(first turn +0.72)</span></td>
+              <td class="nowrap">5,148–11,903 MB/s (0.1–0.3s)</td>
+            </tr>
+            <tr>
               <td class="nowrap"><strong>gpt-oss-20b-MXFP4-Q8</strong></td>
               <td class="nowrap muted">MoE / BatchedEngine</td>
               <td class="nowrap">11.37 GB (est 11.81)</td>
               <td class="nowrap">45,067</td>
               <td class="nowrap">~22s</td>
-              <td class="nowrap accent-text">49.8 tok/s</td>
+              <td class="nowrap">49.8 tok/s</td>
               <td class="nowrap">+1.04 GB</td>
               <td class="nowrap muted">—</td>
             </tr>
@@ -947,8 +957,16 @@
               <td class="mono">21.29 GB loaded (est 21.91), vs 16.57 GB for Qwen3.8-27B</td>
             </tr>
             <tr>
+              <th>SSD N-gram Offload</th>
+              <td class="mono">Enabled; the full model is 34.43 GB, so about 13 GB stays out of the loaded weights</td>
+            </tr>
+            <tr>
               <th>KV cache</th>
               <td class="mono">affine8 (8-bit), applied to 9 of the 10 KV cache layers (40 cache layers in total)</td>
+            </tr>
+            <tr>
+              <th>Prefill reservation</th>
+              <td class="mono">+0.72 GB on the first turn, then +0.14–0.32 GB per turn</td>
             </tr>
             <tr>
               <th>MTP</th>
@@ -966,6 +984,11 @@
         </table>
       </div>
 
+      <div class="callout">
+        <div class="callout-title">Harmless Page-Cache Evictions (61K–124K Prompts)</div>
+        oMLX logged 18 suspected evictions of offloaded weight pages, spread over 8 of the 15 turns. Each <code>PLE: warm gather</code> took <strong>0.9 to 20.6 ms</strong> against a budget of 0.5 to 1.2 ms, and oMLX then re-armed its seen-page bitmap. Decode speed did not suffer: turns with prompts above 100K tokens ran at 70.8 to 82.1 tok/s.
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -974,10 +997,12 @@
               <th>Context (Cached)</th>
               <th>Prefill</th>
               <th>Output</th>
+              <th>Total</th>
               <th>Wall Time</th>
               <th>Decode</th>
               <th>MTP Accept (tok/cyc)</th>
-              <th>Notes</th>
+              <th>SSD Prefetch</th>
+              <th style="min-width: 220px;">Notes</th>
             </tr>
           </thead>
           <tbody class="mono">
@@ -986,19 +1011,23 @@
               <td class="nowrap">61,168</td>
               <td class="nowrap">40.8s</td>
               <td class="nowrap">1,730</td>
+              <td class="nowrap">62,898</td>
               <td class="nowrap muted">70.61s</td>
               <td class="nowrap">61.6 tok/s</td>
               <td class="nowrap">81.9% (2.83)</td>
-              <td class="muted">Cold 61K prefill, first turn after model load</td>
+              <td class="nowrap muted">—</td>
+              <td class="muted">Cold 61K prefill; MTP paused, then resumed</td>
             </tr>
             <tr>
               <td class="nowrap"><strong>uid=1</strong></td>
               <td class="nowrap">66,166 <span class="muted">(61,440)</span></td>
               <td class="nowrap">4.0s</td>
               <td class="nowrap">2,350</td>
+              <td class="nowrap">68,516</td>
               <td class="nowrap muted">37.46s</td>
               <td class="nowrap">71.5 tok/s</td>
               <td class="nowrap">77.1% (2.25)</td>
+              <td class="nowrap muted">8,242 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1006,9 +1035,11 @@
               <td class="nowrap">70,304 <span class="muted">(53,248)</span></td>
               <td class="nowrap">11.0s</td>
               <td class="nowrap">5,496</td>
+              <td class="nowrap">75,800</td>
               <td class="nowrap muted">93.46s</td>
               <td class="nowrap">66.6 tok/s</td>
               <td class="nowrap">78.2% (2.35)</td>
+              <td class="nowrap muted">7,175 MB/s</td>
               <td class="muted">Prompt changed at token 54,275</td>
             </tr>
             <tr class="highlight-row">
@@ -1016,9 +1047,11 @@
               <td class="nowrap">75,867 <span class="muted">(73,728)</span></td>
               <td class="nowrap">3.4s</td>
               <td class="nowrap">8,097</td>
+              <td class="nowrap">83,964</td>
               <td class="nowrap muted">114.43s</td>
               <td class="nowrap">73.2 tok/s</td>
               <td class="nowrap">77.4% (2.47)</td>
+              <td class="nowrap muted">6,572 MB/s</td>
               <td>Longest output</td>
             </tr>
             <tr>
@@ -1026,9 +1059,11 @@
               <td class="nowrap">83,999 <span class="muted">(81,920)</span></td>
               <td class="nowrap">3.7s</td>
               <td class="nowrap">5,094</td>
+              <td class="nowrap">89,093</td>
               <td class="nowrap muted">75.34s</td>
               <td class="nowrap">71.5 tok/s</td>
               <td class="nowrap">76.7% (2.30)</td>
+              <td class="nowrap muted">5,148 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1036,9 +1071,11 @@
               <td class="nowrap">89,208 <span class="muted">(88,064)</span></td>
               <td class="nowrap">1.2s</td>
               <td class="nowrap">716</td>
+              <td class="nowrap">89,924</td>
               <td class="nowrap muted">11.53s</td>
               <td class="nowrap">73.1 tok/s</td>
               <td class="nowrap">75.0% (2.22)</td>
+              <td class="nowrap muted">7,855 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1046,9 +1083,11 @@
               <td class="nowrap">89,969 <span class="muted">(89,204)</span></td>
               <td class="nowrap">0.9s</td>
               <td class="nowrap">7,934</td>
+              <td class="nowrap">97,903</td>
               <td class="nowrap muted">109.21s</td>
               <td class="nowrap">73.4 tok/s</td>
               <td class="nowrap">76.0% (2.51)</td>
+              <td class="nowrap muted">11,903 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1056,9 +1095,11 @@
               <td class="nowrap">98,295 <span class="muted">(96,256)</span></td>
               <td class="nowrap">1.8s</td>
               <td class="nowrap">3,052</td>
+              <td class="nowrap">101,347</td>
               <td class="nowrap muted">40.75s</td>
               <td class="nowrap">79.1 tok/s</td>
               <td class="nowrap">81.7% (2.97)</td>
+              <td class="nowrap muted">8,627 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr class="highlight-row">
@@ -1066,9 +1107,11 @@
               <td class="nowrap">101,593 <span class="muted">(100,352)</span></td>
               <td class="nowrap">2.1s</td>
               <td class="nowrap">1,509</td>
+              <td class="nowrap">103,102</td>
               <td class="nowrap muted">20.80s</td>
               <td class="nowrap accent-text">82.1 tok/s (peak)</td>
               <td class="nowrap accent-text">88.6% (3.23)</td>
+              <td class="nowrap muted">8,133 MB/s</td>
               <td>Peak decode &amp; MTP acceptance</td>
             </tr>
             <tr>
@@ -1076,9 +1119,11 @@
               <td class="nowrap">103,489 <span class="muted">(102,400)</span></td>
               <td class="nowrap">0.9s</td>
               <td class="nowrap">2,041</td>
+              <td class="nowrap">105,530</td>
               <td class="nowrap muted">27.94s</td>
               <td class="nowrap">76.3 tok/s</td>
               <td class="nowrap">80.7% (2.57)</td>
+              <td class="nowrap muted">9,148 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1086,9 +1131,11 @@
               <td class="nowrap">107,581 <span class="muted">(104,448)</span></td>
               <td class="nowrap">2.5s</td>
               <td class="nowrap">5,196</td>
+              <td class="nowrap">112,777</td>
               <td class="nowrap muted">73.06s</td>
               <td class="nowrap">73.9 tok/s</td>
               <td class="nowrap">77.6% (2.46)</td>
+              <td class="nowrap muted">9,320 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1096,9 +1143,11 @@
               <td class="nowrap">112,903 <span class="muted">(110,592)</span></td>
               <td class="nowrap">2.2s</td>
               <td class="nowrap">1,929</td>
+              <td class="nowrap">114,832</td>
               <td class="nowrap muted">28.19s</td>
               <td class="nowrap">75.6 tok/s</td>
               <td class="nowrap">78.5% (2.26)</td>
+              <td class="nowrap muted">7,431 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr>
@@ -1106,9 +1155,11 @@
               <td class="nowrap">115,414 <span class="muted">(114,688)</span></td>
               <td class="nowrap">1.0s</td>
               <td class="nowrap">1,537</td>
+              <td class="nowrap">116,951</td>
               <td class="nowrap muted">21.03s</td>
               <td class="nowrap">78.5 tok/s</td>
               <td class="nowrap">80.4% (2.50)</td>
+              <td class="nowrap muted">5,913 MB/s</td>
               <td class="muted"></td>
             </tr>
             <tr class="highlight-row">
@@ -1116,27 +1167,31 @@
               <td class="nowrap">123,946 <span class="muted">(116,736)</span></td>
               <td class="nowrap">4.9s</td>
               <td class="nowrap">1,962</td>
+              <td class="nowrap">125,908</td>
               <td class="nowrap muted">32.90s</td>
               <td class="nowrap">70.8 tok/s</td>
               <td class="nowrap">75.4% (2.12)</td>
-              <td><strong>Peak context: 125,908</strong> with output</td>
+              <td class="nowrap muted">9,823 MB/s</td>
+              <td><strong>Peak context</strong></td>
             </tr>
             <tr>
               <td class="nowrap"><strong>uid=14</strong></td>
               <td class="nowrap">69,455 <span class="muted">(54,251)</span></td>
               <td class="nowrap">9.2s</td>
               <td class="nowrap">239</td>
+              <td class="nowrap">69,694</td>
               <td class="nowrap muted">12.45s</td>
               <td class="nowrap">75.8 tok/s</td>
               <td class="nowrap">85.2% (3.12)</td>
-              <td class="muted">Prompt changed at token 54,261</td>
+              <td class="nowrap muted">7,244 MB/s</td>
+              <td class="muted">Branch turn; prompt changed at token 54,261</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <p class="muted" style="font-size: 12.5px; margin-top: 12px;">
-        Prefill time runs from the QSA indexer reservation to the start of MTP decoding. The 27B table starts at the capacity reservation instead, but on uid=0 here that line was logged 7.5 s into the prefill. The uid=0 MTP figures cover its last 1,526 tokens.
+        Total is the prompt plus the output. Prefill time runs from the QSA indexer reservation to the start of MTP decoding. The 27B table starts at the capacity reservation instead, but on uid=0 here that line was logged 7.5 s into the prefill. The uid=0 MTP figures cover its last 1,526 tokens.
       </p>
       <ul class="notes-list">
         <li>
@@ -1153,7 +1208,7 @@
         </li>
         <li>
           <strong>No memory recovery needed:</strong>
-          The log has no memory-pressure or prefill-throttle lines, unlike the 27B run. oMLX did suspect that some weight pages had been evicted from memory, but the slowest reload took 20.6 ms.
+          The log has no memory-pressure or prefill-throttle lines, unlike the 27B run.
         </li>
       </ul>
     </section>
@@ -1219,7 +1274,7 @@
             </tr>
             <tr>
               <td><strong>Best Workflow Role</strong></td>
-              <td>Sensitive PDFs/finance, offline work, fast interactive follow-ups (<code>gpt-oss-20b</code> at 49.8 tok/s)</td>
+              <td>Sensitive PDFs/finance, offline work, fast interactive follow-ups (<code>Qwen4-35B-A3B</code> at 72.6 tok/s on average, <code>gpt-oss-20b</code> at 49.8 tok/s)</td>
               <td>One-shot large rewrites, bulk editing, non-sensitive drafts prioritizing turnaround time</td>
             </tr>
           </tbody>
@@ -1230,7 +1285,7 @@
         <strong>How to read this:</strong> One run each, and not the same task. The local model wrote the story with most of its 67.8K-token context already cached, while the cloud model rewrote finished text. Output lengths are approximate, and the cloud time includes network and any queueing.
       </p>
       <p class="muted" style="font-size: 13.5px;">
-        <strong>Takeaway:</strong> The cloud model won on raw turnaround time in this large one-shot rewrite. A local 48GB M5 Pro is not meant to outrun a datacenter cluster on 14K-token bulk passes — its value is privacy-sensitive documents, zero marginal cost, offline reliability, and snappy interactive follow-ups (especially <code>gpt-oss-20b-MXFP4-Q8</code> at 49.8 tok/s).
+        <strong>Takeaway:</strong> The cloud model won on raw turnaround time in this large one-shot rewrite. A local 48GB M5 Pro is not meant to outrun a datacenter cluster on 14K-token bulk passes — its value is privacy-sensitive documents, zero marginal cost, offline reliability, and snappy interactive follow-ups (now led by <code>Qwen4-35B-A3B-oQ4h-mtp</code> at 72.6 tok/s on average, then <code>gpt-oss-20b-MXFP4-Q8</code> at 49.8 tok/s).
       </p>
     </section>
 
@@ -1247,14 +1302,19 @@
         <pre class="log-block">2026-12-30 20:33:30,491 - omlx.engine_pool - INFO - [-] - Loaded model: Qwen4-35B-A3B-oQ4h-mtp (actual: 21.29GB, local estimate: 21.91GB, full model: 34.43GB, total: 21.91GB)
 2026-12-30 20:33:32,633 - omlx.scheduler - INFO - [-] - affine8: converted 9/40 cache layers to 8.0-bit, skipped last KVCache layer
 2026-12-30 20:33:32,637 - omlx.scheduler - INFO - [-] - Reserved QSA indexer capacity for 61168 tokens across 10 caches
+2026-12-30 20:33:40,150 - omlx.scheduler - INFO - [-] - Reserved prefill capacity for 61168 tokens across 10 caches (+0.72GB)
+2026-12-30 20:33:57,434 - mlx_vlm.models.qwen4_exp.language - INFO - [-] - PLE: warm gather of 250 rows took 1.5 ms (memcpy budget 1.0 ms); eviction suspected, re-armed seen-page bitmap for model-00003-of-00008.safetensors (#1)
 2026-12-30 20:34:13,433 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP path activated for uid=0 (model has mtp_forward, batch=1, primed=61168)
 2026-12-30 20:34:16,722 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] parked for 128 standard tokens before re-entry probe
 2026-12-30 20:34:19,615 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] re-entry probe started after 128 standard tokens
 2026-12-30 20:34:41,101 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[0] finish=stop tokens=1526 cycles=540 tok/cycle=2.83 accept=942/1150 (81.9%) depth[d1=435/519,d2=328/405,d3=179/226] d0=11 copy=42/70 in 10 emits[init=2,draft=984,bonus=327,verify=213] timing[backbone=18339.2ms mtp=2519.2ms sample=25.4ms cache=268.5ms]
 2026-12-30 20:34:41,119 - omlx.server - INFO - [-] - Anthropic message: model=Qwen4-35B-A3B-oQ4h-mtp, 1730 tokens in 70.61s (61.6 tok/s)
 2026-12-30 20:35:19,571 - omlx.scheduler - INFO - [-] - prefix cache: request b8f3f245-7352-40ff-8aa8-9fe6275fb9b3 re-prefills 17056 of 70304 tokens (reused 53248); closest stored sequence 90793ba4-a322-4dc0-ae45-df130e0943db shares the first 54275 of 61440 comparable tokens before diverging
+2026-12-30 20:41:31,069 - omlx.scheduler - INFO - [-] - SSD prefetch for a01ea15c-5ede-461b-8371-eb8425cab8a8 done: 44/44 blocks, 1.20 GB in 0.1s (11903 MB/s)
 2026-12-30 20:44:33,168 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[8] finish=stop tokens=1510 cycles=467 tok/cycle=3.23 accept=880/993 (88.6%) depth[d1=359/394,d2=303/354,d3=218/245] d0=7 copy=160/462 in 66 emits[init=2,draft=1040,bonus=303,verify=165] timing[backbone=17015.4ms mtp=826.9ms sample=17.6ms cache=204.8ms]
 2026-12-30 20:44:33,178 - omlx.server - INFO - [-] - Anthropic message: model=Qwen4-35B-A3B-oQ4h-mtp, 1509 tokens in 20.80s (82.1 tok/s)
+2026-12-30 20:45:04,543 - mlx_vlm.models.qwen4_exp.language - INFO - [-] - PLE: warm gather of 133 rows took 20.6 ms (memcpy budget 0.8 ms); eviction suspected, re-armed seen-page bitmap for model-00002-of-00008.safetensors (#4)
+2026-12-30 20:47:44,073 - omlx.scheduler - INFO - [-] - SSD prefetch for ab48b5a1-3425-4fb4-9094-75bd9c211a92 done: 57/57 blocks, 1.57 GB in 0.2s (9823 MB/s)
 2026-12-30 20:47:44,235 - omlx.scheduler - INFO - [-] - Reserved QSA indexer capacity for 123946 tokens across 10 caches
 2026-12-30 20:47:49,112 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP path activated for uid=13 (model has mtp_forward, batch=1, primed=7210)
 2026-12-30 20:48:16,773 - omlx.patches.mlx_lm_mtp.batch_generator - INFO - [-] - MTP[13] finish=stop tokens=1963 cycles=927 tok/cycle=2.12 accept=954/1266 (75.4%) depth[d1=679/879,d2=250/348,d3=25/39] d0=19 copy=80/203 in 29 emits[init=2,draft=1034,bonus=591,verify=336] timing[backbone=25608.0ms mtp=1195.2ms sample=34.2ms cache=385.3ms]
@@ -1335,8 +1395,8 @@
           Running the heavy benchmark suite on a 35W dual-port MacBook Air charger (with an iPhone attached) caused battery drain down to <strong>88%</strong> under sustained load. Use the stock <strong>70W or 96W adapter</strong> for extended local inference runs.
         </li>
         <li>
-          <strong>Final 3-model retention plan:</strong>
-          Keeping <code>gpt-oss-20b-MXFP4-Q8</code> (daily speed/MoE flagship at 49.8 tok/s), <code>Qwen3.8-27B-oQ4e-mtp</code> (long-context + Affine8 up to 106K), and <code>Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit</code> (heavy PDF/reasoning and uncensored tasks). Dropping <code>DeepSeek-V4-Pro-Qwen3.5-9B</code> — its speed is surpassed by the 20B MoE and its uncensored role is covered by the 30B model.
+          <strong>Updated model retention plan:</strong>
+          <code>Qwen4-35B-A3B-oQ4h-mtp</code> is now the main model for daily speed, long context and agent work (61.6–82.1 tok/s, 21.29 GB with SSD N-gram Offload, 125.9K context). <code>gpt-oss-20b-MXFP4-Q8</code> stays as the lightweight background model that fits fully in memory (49.8 tok/s, ~11.4 GB). <code>Muse-Glimmer-1.5-30B-Uncensored-MLX-4bit</code> handles heavy reasoning, PDFs and uncensored tasks. <code>Qwen3.8-27B-oQ4e-mtp</code> can be retired to free disk space, or kept only for dense logical verification. <code>DeepSeek-V4-Pro-Qwen3.5-9B</code> is still being dropped.
         </li>
         <li>
           <strong>Hardware role split:</strong>
